@@ -1,0 +1,13 @@
+# build artifacts
+*.o
+*.a
+*.so
+
+# tools / test binaries
+/tools/certdump
+/tests/test_*
+!/tests/*.c
+
+# scratch
+*.der
+*.pem.out
