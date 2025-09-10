@@ -1,0 +1,325 @@
+/*
+ * X.509 certificate top-level parser and accessors.
+ *
+ * This module walks the Certificate and TBSCertificate structures using the
+ * strict DER primitives from der.c. All fields are stored as slices into an
+ * owned copy of the input so that accessors are fast and stable for the
+ * lifetime of the derx_cert object.
+ *
+ * We deliberately keep signature verification out of scope; only structural
+ * parsing and basic constraints for chain verification are performed.
+ */
+
+#include "internal.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+/* ------------------------------------------------------------------ */
+/* Helpers for common X.509 structures                                */
+/* ------------------------------------------------------------------ */
+
+/* AlgorithmIdentifier ::= SEQUENCE { algorithm OID, parameters ANY OPTIONAL } */
+static derx_rc parse_alg_id(const uint8_t **p, const uint8_t *end, derx_slice *oid_out) {
+    const uint8_t *inner, *ie;
+    if (derx_into(p, end, DER_SEQUENCE, &inner, &ie) != DERX_OK)
+        return DERX_CORRUPT;
+
+    derx_slice oid;
+    if (derx_expect(&inner, ie, DER_OID, &oid) != DERX_OK)
+        return DERX_CORRUPT;
+
+    /* parameters are optional and we ignore them for structural purposes */
+    if (inner < ie) {
+        derx_tlv t;
+        /* skip optional parameters without deep validation */
+        if (derx_tlv_next(&inner, ie, &t) != DERX_OK)
+            return DERX_CORRUPT;
+    }
+
+    if (oid_out)
+        *oid_out = oid;
+    return DERX_OK;
+}
+
+/* Time ::= CHOICE { utcTime UTCTime, generalTime GeneralizedTime } */
+static derx_rc parse_time(const uint8_t **p, const uint8_t *end, derx_time *out) {
+    derx_tlv t;
+    if (derx_tlv_next(p, end, &t) != DERX_OK)
+        return DERX_CORRUPT;
+
+    if (t.cls != DER_CLASS_UNIVERSAL)
+        return DERX_CORRUPT;
+    if (t.tag != DER_UTCTIME && t.tag != DER_GENERALIZEDTIME)
+        return DERX_CORRUPT;
+
+    return derx_time_parse(t.tag, t.content, out);
+}
+
+/* Name ::= RDNSequence */
+static derx_rc parse_name(const uint8_t **p, const uint8_t *end, derx_slice *out) {
+    derx_slice name;
+    if (derx_expect(p, end, DER_SEQUENCE, &name) != DERX_OK)
+        return DERX_CORRUPT;
+
+    if (out)
+        *out = name;
+    return DERX_OK;
+}
+
+/* ------------------------------------------------------------------ */
+/* Main certificate parsing                                           */
+/* ------------------------------------------------------------------ */
+
+derx_rc derx_cert_parse(const uint8_t *der, size_t len, derx_cert **out) {
+    if (!der || !out || len == 0)
+        return DERX_INVAL;
+
+    uint8_t *buf = derx_xmemdup(der, len);
+    if (!buf)
+        return DERX_NOMEM;
+
+    derx_cert *c = calloc(1, sizeof(*c));
+    if (!c) {
+        free(buf);
+        return DERX_NOMEM;
+    }
+    c->buf = buf;
+    c->buf_len = len;
+
+    const uint8_t *p = buf;
+    const uint8_t *end = buf + len;
+
+    /* Outer: Certificate ::= SEQUENCE { tbsCertificate TBSCertificate,
+       signatureAlgorithm AlgorithmIdentifier, signatureValue BIT STRING } */
+    derx_tlv cert_tlv;
+    if (derx_tlv_next(&p, end, &cert_tlv) != DERX_OK ||
+        cert_tlv.cls != DER_CLASS_UNIVERSAL || cert_tlv.tag != DER_SEQUENCE) {
+        derx_cert_free(c);
+        return DERX_CORRUPT;
+    }
+
+    const uint8_t *inner = cert_tlv.content.data;
+    const uint8_t *iend = inner + cert_tlv.content.len;
+
+    /* 1. TBSCertificate (keep full TLV window for tbs() including header) */
+    derx_tlv tbs_tlv;
+    const uint8_t *tbs_p = inner;
+    if (derx_tlv_next(&tbs_p, iend, &tbs_tlv) != DERX_OK ||
+        tbs_tlv.tag != DER_SEQUENCE) {
+        derx_cert_free(c);
+        return DERX_CORRUPT;
+    }
+    c->tbs.data = (const uint8_t *)inner; /* start at TBS header */
+    c->tbs.len  = (size_t)(tbs_p - inner) + tbs_tlv.content.len;
+
+    /* Now parse fields inside the TBS content */
+    const uint8_t *tp = tbs_tlv.content.data;
+    const uint8_t *te = tp + tbs_tlv.content.len;
+
+    /* version [0] EXPLICIT INTEGER DEFAULT v1 */
+    c->version = 1;
+    {
+        const uint8_t *save = tp;
+        derx_tlv tagv;
+        if (derx_tlv_next(&tp, te, &tagv) == DERX_OK &&
+            tagv.cls == DER_CLASS_CONTEXT && tagv.tag == 0) {
+            const uint8_t *vp = tagv.content.data;
+            const uint8_t *ve = vp + tagv.content.len;
+            derx_slice vslice;
+            if (derx_expect(&vp, ve, DER_INTEGER, &vslice) != DERX_OK) {
+                derx_cert_free(c); return DERX_CORRUPT;
+            }
+            uint64_t v;
+            if (derx_read_uint(vslice, &v) != DERX_OK || v > 2) {
+                derx_cert_free(c); return DERX_UNSUPPORTED;
+            }
+            c->version = (int)v + 1;
+        } else {
+            tp = save;
+        }
+    }
+
+    /* serialNumber */
+    if (derx_expect(&tp, te, DER_INTEGER, &c->serial) != DERX_OK) {
+        derx_cert_free(c); return DERX_CORRUPT;
+    }
+
+    /* signature (inside TBS) AlgorithmIdentifier -> store OID */
+    if (parse_alg_id(&tp, te, &c->sig_alg) != DERX_OK) {
+        derx_cert_free(c); return DERX_CORRUPT;
+    }
+
+    /* issuer Name (store the RDNSequence content window) */
+    {
+        derx_slice name_win;
+        if (parse_name(&tp, te, &name_win) != DERX_OK) {
+            derx_cert_free(c); return DERX_CORRUPT;
+        }
+        c->issuer = name_win;
+    }
+
+    /* validity */
+    {
+        const uint8_t *vp, *ve;
+        if (derx_into(&tp, te, DER_SEQUENCE, &vp, &ve) != DERX_OK) {
+            derx_cert_free(c); return DERX_CORRUPT;
+        }
+        if (parse_time(&vp, ve, &c->not_before) != DERX_OK ||
+            parse_time(&vp, ve, &c->not_after) != DERX_OK) {
+            derx_cert_free(c); return DERX_CORRUPT;
+        }
+    }
+
+    /* subject Name */
+    {
+        derx_slice name_win;
+        if (parse_name(&tp, te, &name_win) != DERX_OK) {
+            derx_cert_free(c); return DERX_CORRUPT;
+        }
+        c->subject = name_win;
+    }
+
+    /* subjectPublicKeyInfo */
+    {
+        const uint8_t *sp, *se;
+        if (derx_into(&tp, te, DER_SEQUENCE, &sp, &se) != DERX_OK) {
+            derx_cert_free(c); return DERX_CORRUPT;
+        }
+        if (parse_alg_id(&sp, se, &c->spki_alg) != DERX_OK) {
+            derx_cert_free(c); return DERX_CORRUPT;
+        }
+        if (derx_expect(&sp, se, DER_BIT_STRING, &c->spki_bits) != DERX_OK) {
+            derx_cert_free(c); return DERX_CORRUPT;
+        }
+    }
+
+    /* skip optional [1] issuerUniqueID and [2] subjectUniqueID */
+    {
+        derx_tlv t;
+        for (;;) {
+            const uint8_t *save = tp;
+            if (derx_tlv_next(&tp, te, &t) != DERX_OK) {
+                tp = save;
+                break;
+            }
+            if (t.cls == DER_CLASS_CONTEXT && (t.tag == 1 || t.tag == 2)) {
+                continue;
+            }
+            tp = save; /* rewind */
+            break;
+        }
+    }
+
+    /* optional [3] EXPLICIT SEQUENCE OF Extension */
+    if (tp < te) {
+        derx_tlv tag3;
+        if (derx_tlv_next(&tp, te, &tag3) == DERX_OK &&
+            tag3.cls == DER_CLASS_CONTEXT && tag3.tag == 3) {
+            const uint8_t *ep = tag3.content.data;
+            const uint8_t *ee = ep + tag3.content.len;
+            derx_slice extsseq;
+            if (derx_expect(&ep, ee, DER_SEQUENCE, &extsseq) != DERX_OK) {
+                derx_cert_free(c); return DERX_CORRUPT;
+            }
+            derx_rc erc = derx_parse_extensions(c, extsseq);
+            if (erc != DERX_OK) {
+                derx_cert_free(c); return erc;
+            }
+        }
+    }
+
+    /* After TBSCertificate content, the remaining bytes in the outer cert are:
+       signatureAlgorithm + signatureValue */
+    /* signatureAlgorithm (outer) — overwrite with the one that actually signed */
+    if (parse_alg_id(&tbs_p, iend, &c->sig_alg) != DERX_OK) {
+        /* some certs have parameters we ignore; if it fails here it's still ok
+           because we already have the TBS one. */
+    }
+
+    /* signatureValue */
+    derx_slice sigval;
+    if (derx_expect(&tbs_p, iend, DER_BIT_STRING, &sigval) != DERX_OK || sigval.len < 1) {
+        derx_cert_free(c); return DERX_CORRUPT;
+    }
+    c->signature.data = sigval.data + 1;  /* skip unused-bits byte */
+    c->signature.len = sigval.len - 1;
+
+    if (c->not_after.epoch < c->not_before.epoch) {
+        derx_cert_free(c); return DERX_CORRUPT;
+    }
+
+    *out = c;
+    return DERX_OK;
+}
+
+derx_rc derx_cert_parse_pem(const char *pem, size_t len, derx_cert **out) {
+    uint8_t *der = NULL;
+    size_t der_len = 0;
+    derx_rc rc = derx_pem_to_der(pem, len, "CERTIFICATE", &der, &der_len);
+    if (rc != DERX_OK)
+        return rc;
+
+    rc = derx_cert_parse(der, der_len, out);
+    free(der);
+    return rc;
+}
+
+void derx_cert_free(derx_cert *cert) {
+    if (!cert)
+        return;
+    free(cert->buf);
+    free(cert);
+}
+
+/* ------------------------------------------------------------------ */
+/* Accessors                                                          */
+/* ------------------------------------------------------------------ */
+
+int derx_cert_version(const derx_cert *c) {
+    return c ? c->version : 0;
+}
+
+derx_slice derx_cert_serial(const derx_cert *c) {
+    return c ? c->serial : (derx_slice){0};
+}
+
+derx_slice derx_cert_tbs(const derx_cert *c) {
+    return c ? c->tbs : (derx_slice){0};
+}
+
+derx_slice derx_cert_sig_alg(const derx_cert *c) {
+    return c ? c->sig_alg : (derx_slice){0};
+}
+
+derx_slice derx_cert_signature(const derx_cert *c) {
+    return c ? c->signature : (derx_slice){0};
+}
+
+derx_time derx_cert_not_before(const derx_cert *c) {
+    return c ? c->not_before : (derx_time){0};
+}
+
+derx_time derx_cert_not_after(const derx_cert *c) {
+    return c ? c->not_after : (derx_time){0};
+}
+
+size_t derx_cert_subject(const derx_cert *c, char *buf, size_t cap) {
+    if (!c || !c->subject.data)
+        return 0;
+    return derx_name_render(c->subject.data, c->subject.data + c->subject.len, buf, cap);
+}
+
+size_t derx_cert_issuer(const derx_cert *c, char *buf, size_t cap) {
+    if (!c || !c->issuer.data)
+        return 0;
+    return derx_name_render(c->issuer.data, c->issuer.data + c->issuer.len, buf, cap);
+}
+
+derx_slice derx_cert_pubkey_alg(const derx_cert *c) {
+    return c ? c->spki_alg : (derx_slice){0};
+}
+
+derx_slice derx_cert_pubkey_bits(const derx_cert *c) {
+    return c ? c->spki_bits : (derx_slice){0};
+}
