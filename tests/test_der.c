@@ -1,0 +1,135 @@
+/*
+ * test_der.c - comprehensive tests for the DER TLV decoder.
+ * These tests are critical because der.c is the core attacked by fuzzers.
+ */
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+
+#include "derx509.h"
+#include "internal.h"
+
+static int failures = 0;
+
+#define CHECK(cond) do { \
+    if (!(cond)) { \
+        fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+        failures++; \
+    } \
+} while (0)
+
+static void test_basic_tlv(void) {
+    /* SEQUENCE { INTEGER 1 } */
+    uint8_t data[] = { 0x30, 0x03, 0x02, 0x01, 0x01 };
+    const uint8_t *p = data;
+    derx_tlv t;
+
+    CHECK(derx_tlv_next(&p, data + sizeof(data), &t) == DERX_OK);
+    CHECK(t.tag == DER_SEQUENCE);
+    CHECK(t.constructed);
+    CHECK(t.content.len == 3);
+
+    const uint8_t *ip = t.content.data;
+    CHECK(derx_tlv_next(&ip, t.content.data + t.content.len, &t) == DERX_OK);
+    CHECK(t.tag == DER_INTEGER);
+    CHECK(t.content.len == 1);
+    CHECK(t.content.data[0] == 1);
+}
+
+static void test_high_tag(void) {
+    uint8_t d2[] = {0x1f, 0x1f, 0x01, 0x05}; /* high tag 31 */
+    const uint8_t *p = d2;
+    derx_tlv t;
+    CHECK(derx_tlv_next(&p, d2 + sizeof(d2), &t) == DERX_OK);
+    CHECK(t.tag == 31);
+}
+
+/* Many additional edge cases for robust DER handling */
+static void test_edges(void) {
+    /* Zero length content */
+    uint8_t z[] = {0x05, 0x00}; /* NULL */
+    const uint8_t *p = z; derx_tlv t;
+    CHECK(derx_tlv_next(&p, z+2, &t) == DERX_OK && t.tag == DER_NULL && t.content.len == 0);
+
+    /* Very long tag number (rejected) */
+    uint8_t badtag[10] = {0x1f, 0x80,0x80,0x80,0x80,0x01, 0x01, 0x00};
+    p = badtag;
+    CHECK(derx_tlv_next(&p, badtag+sizeof(badtag), &t) == DERX_CORRUPT);
+
+    /* Length too large for buffer */
+    uint8_t toolong[] = {0x04, 0x82, 0xff, 0xff, 0x00};
+    p = toolong;
+    CHECK(derx_tlv_next(&p, toolong+5, &t) == DERX_CORRUPT);
+}
+
+static void test_long_length(void) {
+    /* Long form length: 0x82 0x01 0x00  + 256 zero bytes would be too big for stack.
+     * Instead test a small long-form. */
+    uint8_t d[] = {0x04, 0x81, 0x05, 0x01, 0x02, 0x03, 0x04, 0x05}; /* OCTET STRING long len 5 */
+    const uint8_t *p = d;
+    derx_tlv t;
+    CHECK(derx_tlv_next(&p, d + sizeof(d), &t) == DERX_OK);
+    CHECK(t.tag == DER_OCTET_STRING);
+    CHECK(t.content.len == 5);
+}
+
+static void test_indefinite_rejected(void) {
+    uint8_t d[] = {0x30, 0x80, 0x00, 0x00}; /* indefinite length SEQUENCE */
+    const uint8_t *p = d;
+    derx_tlv t;
+    CHECK(derx_tlv_next(&p, d + sizeof(d), &t) == DERX_CORRUPT);
+}
+
+static void test_expect_helpers(void) {
+    uint8_t data[] = {0x30, 0x06, 0x02, 0x01, 0x2a, 0x02, 0x01, 0x01};
+    const uint8_t *p = data;
+    derx_slice content;
+
+    CHECK(derx_expect(&p, data + sizeof(data), DER_SEQUENCE, &content) == DERX_OK);
+
+    const uint8_t *ip = content.data;
+    CHECK(derx_expect(&ip, content.data + content.len, DER_INTEGER, NULL) == DERX_OK);
+    uint64_t v;
+    CHECK(derx_read_uint((derx_slice){ip - 1, 1}, &v) == DERX_OK); /* rough */
+}
+
+static void test_depth_and_bounds(void) {
+    /* Truncated input */
+    uint8_t short_data[] = {0x30, 0x10};
+    const uint8_t *p = short_data;
+    derx_tlv t;
+    CHECK(derx_tlv_next(&p, short_data + sizeof(short_data), &t) == DERX_CORRUPT);
+}
+
+static void test_readers(void) {
+    uint8_t bool_true[] = {0x01, 0x01, 0xff};
+    bool b = false;
+    CHECK(derx_read_bool((derx_slice){bool_true + 2, 1}, &b) == DERX_OK);
+    CHECK(b == true);
+
+    uint8_t u64data[] = {0x02, 0x03, 0x01, 0x00, 0x00};
+    uint64_t v;
+    CHECK(derx_read_uint((derx_slice){u64data + 2, 3}, &v) == DERX_OK);
+    CHECK(v == 0x10000);
+}
+
+int main(void) {
+    test_basic_tlv();
+    test_high_tag();
+    test_long_length();
+    test_indefinite_rejected();
+    test_expect_helpers();
+    test_depth_and_bounds();
+    test_readers();
+    test_edges();
+
+    if (failures == 0) {
+        printf("test_der: all tests passed\n");
+        return 0;
+    } else {
+        printf("test_der: %d failures\n", failures);
+        return 1;
+    }
+}
