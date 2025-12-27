@@ -62,6 +62,15 @@ static void test_edges(void) {
     uint8_t toolong[] = {0x04, 0x82, 0xff, 0xff, 0x00};
     p = toolong;
     CHECK(derx_tlv_next(&p, toolong+5, &t) == DERX_CORRUPT);
+
+    /* Additional crafted cases for coverage */
+    /* BOOLEAN false */
+    uint8_t bf[] = {0x01, 0x01, 0x00};
+    bool bv; CHECK(derx_read_bool((derx_slice){bf+2,1}, &bv) == DERX_OK && bv == false);
+
+    /* SET OF */
+    uint8_t set[] = {0x11, 0x03, 0x02, 0x01, 0x05};
+    p = set; CHECK(derx_tlv_next(&p, set + sizeof(set), &t) == DERX_OK && t.tag == DER_SET);
 }
 
 static void test_long_length(void) {
@@ -133,3 +142,4 @@ int main(void) {
         return 1;
     }
 }
+/* history step 12 - coverage improvement */
