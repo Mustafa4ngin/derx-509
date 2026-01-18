@@ -160,6 +160,37 @@ derx_rc derx_cert_key_usage(const derx_cert *c, uint32_t *usage) {
     return DERX_OK;
 }
 
+/* Additional extension support for quality and completeness.
+ * SubjectKeyIdentifier and AuthorityKeyIdentifier (basic structural only). */
+
+derx_rc derx_cert_ski(const derx_cert *c, derx_slice *out) {
+    derx_ext x;
+    if (derx_cert_ext_by_oid(c, "2.5.29.14", &x) != DERX_OK)
+        return DERX_NOTFOUND;
+    /* SKI value is usually OCTET STRING containing the keyid */
+    const uint8_t *p = x.value.data, *e = p + x.value.len;
+    return derx_expect(&p, e, DER_OCTET_STRING, out);
+}
+
+derx_rc derx_cert_aki_keyid(const derx_cert *c, derx_slice *out) {
+    derx_ext x;
+    if (derx_cert_ext_by_oid(c, "2.5.29.35", &x) != DERX_OK)
+        return DERX_NOTFOUND;
+    const uint8_t *p = x.value.data, *e = p + x.value.len;
+    const uint8_t *seqp, *seqe;
+    if (derx_into(&p, e, DER_SEQUENCE, &seqp, &seqe) != DERX_OK)
+        return DERX_CORRUPT;
+    /* [0] KeyIdentifier */
+    derx_tlv t;
+    while (seqp < seqe && derx_tlv_next(&seqp, seqe, &t) == DERX_OK) {
+        if (t.cls == DER_CLASS_CONTEXT && t.tag == 0) {
+            *out = t.content;
+            return DERX_OK;
+        }
+    }
+    return DERX_NOTFOUND;
+}
+
 /* ExtendedKeyUsage ::= SEQUENCE OF OBJECT IDENTIFIER */
 derx_rc derx_cert_ext_key_usage(const derx_cert *c, char oids[][64], size_t *count, size_t max) {
     derx_ext x;

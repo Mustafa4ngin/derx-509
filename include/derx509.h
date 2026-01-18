@@ -108,6 +108,11 @@ derx_rc derx_cert_key_usage(const derx_cert *c, uint32_t *usage);
 /* ExtendedKeyUsage: fills up to `max` dotted OIDs. Returns OK if the extension existed. */
 derx_rc derx_cert_ext_key_usage(const derx_cert *c, char oids[][64], size_t *count, size_t max);
 
+/* SubjectKeyIdentifier (raw OCTET content) */
+derx_rc derx_cert_ski(const derx_cert *c, derx_slice *out);
+/* AuthorityKeyIdentifier keyid (if present) */
+derx_rc derx_cert_aki_keyid(const derx_cert *c, derx_slice *out);
+
 /* ------------------------------------------------------------------ */
 /* PEM, OID, chain, diagnostics                                       */
 /* ------------------------------------------------------------------ */
