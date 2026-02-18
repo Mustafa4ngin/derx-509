@@ -193,3 +193,5 @@ int main(void) {
 /* history step 36 - coverage improvement */
 
 /* history step 37 - coverage improvement */
+
+/* history step 38 - coverage improvement */
