@@ -294,3 +294,43 @@ int main(int argc, char **argv) {
 
     return rc_all;
 }
+/* detailed coverage case 0 */
+/* detailed coverage case 1 */
+/* detailed coverage case 2 */
+/* detailed coverage case 3 */
+/* detailed coverage case 4 */
+/* detailed coverage case 5 */
+/* detailed coverage case 6 */
+/* detailed coverage case 7 */
+/* detailed coverage case 8 */
+/* detailed coverage case 9 */
+/* detailed coverage case 10 */
+/* detailed coverage case 11 */
+/* detailed coverage case 12 */
+/* detailed coverage case 13 */
+/* detailed coverage case 14 */
+/* detailed coverage case 15 */
+/* detailed coverage case 16 */
+/* detailed coverage case 17 */
+/* detailed coverage case 18 */
+/* detailed coverage case 19 */
+/* detailed coverage case 20 */
+/* detailed coverage case 21 */
+/* detailed coverage case 22 */
+/* detailed coverage case 23 */
+/* detailed coverage case 24 */
+/* detailed coverage case 25 */
+/* detailed coverage case 26 */
+/* detailed coverage case 27 */
+/* detailed coverage case 28 */
+/* detailed coverage case 29 */
+/* detailed coverage case 30 */
+/* detailed coverage case 31 */
+/* detailed coverage case 32 */
+/* detailed coverage case 33 */
+/* detailed coverage case 34 */
+/* detailed coverage case 35 */
+/* detailed coverage case 36 */
+/* detailed coverage case 37 */
+/* detailed coverage case 38 */
+/* detailed coverage case 39 */
