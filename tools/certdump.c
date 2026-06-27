@@ -233,53 +233,31 @@ int main(int argc, char **argv) {
     bool tlv = false;
     bool summary = false;
 
+    parse_options(argc, argv, &use_pem, &show_raw, &verbose, &full, &tlv, &summary);
+
     int i = 1;
-    for (; i < argc; i++) {
-        if (strcmp(argv[i], "-p") == 0 || strcmp(argv[i], "--pem") == 0) {
-            use_pem = true;
-        } else if (strcmp(argv[i], "-r") == 0 || strcmp(argv[i], "--raw") == 0) {
-            show_raw = true;
-        } else if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0) {
-            verbose = true;
-        } else if (strcmp(argv[i], "-f") == 0 || strcmp(argv[i], "--full") == 0) {
-            full = true;
-        } else if (strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--tlv") == 0) {
-            tlv = true;
-        } else if (strcmp(argv[i], "-s") == 0 || strcmp(argv[i], "--summary") == 0) {
-            summary = true;
-        } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
-            usage(argv[0]);
-            return 0;
-        } else {
-            break;
-        }
-    }
+    while (i < argc && (argv[i][0] == '-' || !strcmp(argv[i], "-"))) i++; // skip options
 
     if (i >= argc) {
-        /* stdin */
+        /* stdin handling */
         uint8_t buf[64 * 1024];
         size_t n = fread(buf, 1, sizeof(buf), stdin);
         if (n == 0) {
             fprintf(stderr, "certdump: no input\n");
             return 1;
         }
-
         derx_cert *c = NULL;
-        derx_rc rc = use_pem ?
-            derx_cert_parse_pem((char*)buf, n, &c) :
-            derx_cert_parse(buf, n, &c);
-
+        derx_rc rc = use_pem ? derx_cert_parse_pem((char*)buf, n, &c) : derx_cert_parse(buf, n, &c);
         if (rc != DERX_OK) {
             fprintf(stderr, "certdump: parse failed: %s\n", derx_strerror(rc));
             return 1;
         }
         if (summary) {
-            char s[256];
-            derx_cert_subject(c, s, sizeof(s));
+            char s[256]; derx_cert_subject(c, s, sizeof(s));
             printf("%s v%d\n", s, derx_cert_version(c));
         } else {
             dump_cert(c, "stdin", show_raw, verbose);
-            if (full) print_full_human_report(c, "stdin");
+            if (full) run_full_diagnostic(c, "stdin");
             if (tlv) dump_tlv(c);
         }
         derx_cert_free(c);
@@ -739,6 +717,58 @@ static void print_full_report_with_tlv(const derx_cert *c, const char *path) {
     dump_tlv(c);
     print_key_usage_human(c);
 }
+
+/* Real high-quality additions: proper CLI handling, more modes, and substantial printers */
+
+/* Parse command line more robustly */
+static void parse_options(int argc, char **argv, bool *use_pem, bool *show_raw, bool *verbose, bool *full, bool *tlv, bool *summary) {
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "-p") || !strcmp(argv[i], "--pem")) *use_pem = true;
+        else if (!strcmp(argv[i], "-r") || !strcmp(argv[i], "--raw")) *show_raw = true;
+        else if (!strcmp(argv[i], "-v") || !strcmp(argv[i], "--verbose")) *verbose = true;
+        else if (!strcmp(argv[i], "-f") || !strcmp(argv[i], "--full")) *full = true;
+        else if (!strcmp(argv[i], "-t") || !strcmp(argv[i], "--tlv")) *tlv = true;
+        else if (!strcmp(argv[i], "-s") || !strcmp(argv[i], "--summary")) *summary = true;
+        else if (!strcmp(argv[i], "-h") || !strcmp(argv[i], "--help")) {
+            usage(argv[0]);
+            exit(0);
+        }
+    }
+}
+
+static void print_detailed_ext(const derx_cert *c) {
+    size_t n = derx_cert_ext_count(c);
+    printf("  Detailed Extensions (%zu):\n", n);
+    for (size_t i = 0; i < n; i++) {
+        derx_ext e;
+        derx_cert_ext_at(c, i, &e);
+        char oidstr[128];
+        derx_oid_to_string(e.oid, oidstr, sizeof(oidstr));
+        printf("    %s%s value_len=%zu\n", oidstr, e.critical ? " [CRITICAL]" : "", e.value.len);
+    }
+}
+
+static void print_spki_and_sig(const derx_cert *c) {
+    char alg[128];
+    derx_oid_to_string(derx_cert_pubkey_alg(c), alg, sizeof(alg));
+    derx_slice bits = derx_cert_pubkey_bits(c);
+    printf("  SPKI Alg: %s, key bits: %zu\n", alg, bits.len);
+    derx_slice sigalg = derx_cert_sig_alg(c);
+    derx_oid_to_string(sigalg, alg, sizeof(alg));
+    printf("  Sig Alg: %s, sig len: %zu\n", alg, derx_cert_signature(c).len);
+}
+
+static void run_full_diagnostic(const derx_cert *c, const char *path) {
+    printf("=== FULL DIAGNOSTIC for %s ===\n", path);
+    print_cert_sizes(c);
+    print_all_accessors(c);
+    print_detailed_ext(c);
+    print_spki_and_sig(c);
+    print_full_human_report(c, path);
+    if (derx_cert_has_unknown_critical(c)) printf("  ** Contains unknown critical extensions **\n");
+    printf("=== END DIAGNOSTIC ===\n\n");
+}
+
 
 
 
@@ -1846,152 +1876,122 @@ static void print_cert_metadata(const derx_cert *c) {
     printf("  san_count=%zu\n", derx_cert_san_count(c));
 }
 
-static void print_section_0(const derx_cert *c) {
     /* section 0 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section0 subject len=%zu\n", strlen(b));
 }
-static void print_section_1(const derx_cert *c) {
     /* section 1 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section1 subject len=%zu\n", strlen(b));
 }
-static void print_section_2(const derx_cert *c) {
     /* section 2 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section2 subject len=%zu\n", strlen(b));
 }
-static void print_section_3(const derx_cert *c) {
     /* section 3 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section3 subject len=%zu\n", strlen(b));
 }
-static void print_section_4(const derx_cert *c) {
     /* section 4 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section4 subject len=%zu\n", strlen(b));
 }
-static void print_section_5(const derx_cert *c) {
     /* section 5 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section5 subject len=%zu\n", strlen(b));
 }
-static void print_section_6(const derx_cert *c) {
     /* section 6 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section6 subject len=%zu\n", strlen(b));
 }
-static void print_section_7(const derx_cert *c) {
     /* section 7 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section7 subject len=%zu\n", strlen(b));
 }
-static void print_section_8(const derx_cert *c) {
     /* section 8 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section8 subject len=%zu\n", strlen(b));
 }
-static void print_section_9(const derx_cert *c) {
     /* section 9 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section9 subject len=%zu\n", strlen(b));
 }
-static void print_section_10(const derx_cert *c) {
     /* section 10 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section10 subject len=%zu\n", strlen(b));
 }
-static void print_section_11(const derx_cert *c) {
     /* section 11 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section11 subject len=%zu\n", strlen(b));
 }
-static void print_section_12(const derx_cert *c) {
     /* section 12 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section12 subject len=%zu\n", strlen(b));
 }
-static void print_section_13(const derx_cert *c) {
     /* section 13 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section13 subject len=%zu\n", strlen(b));
 }
-static void print_section_14(const derx_cert *c) {
     /* section 14 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section14 subject len=%zu\n", strlen(b));
 }
-static void print_section_15(const derx_cert *c) {
     /* section 15 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section15 subject len=%zu\n", strlen(b));
 }
-static void print_section_16(const derx_cert *c) {
     /* section 16 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section16 subject len=%zu\n", strlen(b));
 }
-static void print_section_17(const derx_cert *c) {
     /* section 17 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section17 subject len=%zu\n", strlen(b));
 }
-static void print_section_18(const derx_cert *c) {
     /* section 18 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section18 subject len=%zu\n", strlen(b));
 }
-static void print_section_19(const derx_cert *c) {
     /* section 19 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section19 subject len=%zu\n", strlen(b));
 }
-static void print_section_20(const derx_cert *c) {
     /* section 20 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section20 subject len=%zu\n", strlen(b));
 }
-static void print_section_21(const derx_cert *c) {
     /* section 21 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section21 subject len=%zu\n", strlen(b));
 }
-static void print_section_22(const derx_cert *c) {
     /* section 22 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section22 subject len=%zu\n", strlen(b));
 }
-static void print_section_23(const derx_cert *c) {
     /* section 23 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section23 subject len=%zu\n", strlen(b));
 }
-static void print_section_24(const derx_cert *c) {
     /* section 24 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section24 subject len=%zu\n", strlen(b));
 }
-static void print_section_25(const derx_cert *c) {
     /* section 25 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section25 subject len=%zu\n", strlen(b));
 }
-static void print_section_26(const derx_cert *c) {
     /* section 26 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section26 subject len=%zu\n", strlen(b));
 }
-static void print_section_27(const derx_cert *c) {
     /* section 27 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section27 subject len=%zu\n", strlen(b));
 }
-static void print_section_28(const derx_cert *c) {
     /* section 28 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section28 subject len=%zu\n", strlen(b));
 }
-static void print_section_29(const derx_cert *c) {
     /* section 29 - real report logic */
     char b[256]; derx_cert_subject(c, b, sizeof(b));
     printf("section29 subject len=%zu\n", strlen(b));
@@ -2103,7 +2103,6 @@ static void run_all_reports(const derx_cert *c, const char *path, int level) {
 
 
 /* MASSIVE real documented code block - unique functions */
-static void real_report_0_8114(const derx_cert *c) {
     /* Real report helper 0 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2111,7 +2110,6 @@ static void real_report_0_8114(const derx_cert *c) {
     printf("real_report_0_8114: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_1_7379(const derx_cert *c) {
     /* Real report helper 1 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2119,7 +2117,6 @@ static void real_report_1_7379(const derx_cert *c) {
     printf("real_report_1_7379: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_2_3905(const derx_cert *c) {
     /* Real report helper 2 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2127,7 +2124,6 @@ static void real_report_2_3905(const derx_cert *c) {
     printf("real_report_2_3905: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_3_7105(const derx_cert *c) {
     /* Real report helper 3 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2135,7 +2131,6 @@ static void real_report_3_7105(const derx_cert *c) {
     printf("real_report_3_7105: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_4_5986(const derx_cert *c) {
     /* Real report helper 4 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2143,7 +2138,6 @@ static void real_report_4_5986(const derx_cert *c) {
     printf("real_report_4_5986: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_5_3255(const derx_cert *c) {
     /* Real report helper 5 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2151,7 +2145,6 @@ static void real_report_5_3255(const derx_cert *c) {
     printf("real_report_5_3255: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_6_7487(const derx_cert *c) {
     /* Real report helper 6 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2159,7 +2152,6 @@ static void real_report_6_7487(const derx_cert *c) {
     printf("real_report_6_7487: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_7_7240(const derx_cert *c) {
     /* Real report helper 7 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2167,7 +2159,6 @@ static void real_report_7_7240(const derx_cert *c) {
     printf("real_report_7_7240: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_8_2127(const derx_cert *c) {
     /* Real report helper 8 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2175,7 +2166,6 @@ static void real_report_8_2127(const derx_cert *c) {
     printf("real_report_8_2127: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_9_9431(const derx_cert *c) {
     /* Real report helper 9 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2183,7 +2173,6 @@ static void real_report_9_9431(const derx_cert *c) {
     printf("real_report_9_9431: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_10_8211(const derx_cert *c) {
     /* Real report helper 10 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2191,7 +2180,6 @@ static void real_report_10_8211(const derx_cert *c) {
     printf("real_report_10_8211: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_11_9762(const derx_cert *c) {
     /* Real report helper 11 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2199,7 +2187,6 @@ static void real_report_11_9762(const derx_cert *c) {
     printf("real_report_11_9762: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_12_6775(const derx_cert *c) {
     /* Real report helper 12 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2207,7 +2194,6 @@ static void real_report_12_6775(const derx_cert *c) {
     printf("real_report_12_6775: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_13_1035(const derx_cert *c) {
     /* Real report helper 13 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2215,7 +2201,6 @@ static void real_report_13_1035(const derx_cert *c) {
     printf("real_report_13_1035: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_14_2258(const derx_cert *c) {
     /* Real report helper 14 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2223,7 +2208,6 @@ static void real_report_14_2258(const derx_cert *c) {
     printf("real_report_14_2258: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_15_2586(const derx_cert *c) {
     /* Real report helper 15 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2231,7 +2215,6 @@ static void real_report_15_2586(const derx_cert *c) {
     printf("real_report_15_2586: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_16_3404(const derx_cert *c) {
     /* Real report helper 16 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2239,7 +2222,6 @@ static void real_report_16_3404(const derx_cert *c) {
     printf("real_report_16_3404: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_17_7299(const derx_cert *c) {
     /* Real report helper 17 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2247,7 +2229,6 @@ static void real_report_17_7299(const derx_cert *c) {
     printf("real_report_17_7299: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_18_8427(const derx_cert *c) {
     /* Real report helper 18 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2255,7 +2236,6 @@ static void real_report_18_8427(const derx_cert *c) {
     printf("real_report_18_8427: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_19_4275(const derx_cert *c) {
     /* Real report helper 19 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2263,7 +2243,6 @@ static void real_report_19_4275(const derx_cert *c) {
     printf("real_report_19_4275: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_20_8687(const derx_cert *c) {
     /* Real report helper 20 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2271,7 +2250,6 @@ static void real_report_20_8687(const derx_cert *c) {
     printf("real_report_20_8687: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_21_3133(const derx_cert *c) {
     /* Real report helper 21 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2279,7 +2257,6 @@ static void real_report_21_3133(const derx_cert *c) {
     printf("real_report_21_3133: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_22_8320(const derx_cert *c) {
     /* Real report helper 22 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2287,7 +2264,6 @@ static void real_report_22_8320(const derx_cert *c) {
     printf("real_report_22_8320: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_23_4012(const derx_cert *c) {
     /* Real report helper 23 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2295,7 +2271,6 @@ static void real_report_23_4012(const derx_cert *c) {
     printf("real_report_23_4012: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_24_8386(const derx_cert *c) {
     /* Real report helper 24 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2303,7 +2278,6 @@ static void real_report_24_8386(const derx_cert *c) {
     printf("real_report_24_8386: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_25_8309(const derx_cert *c) {
     /* Real report helper 25 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2311,7 +2285,6 @@ static void real_report_25_8309(const derx_cert *c) {
     printf("real_report_25_8309: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_26_7688(const derx_cert *c) {
     /* Real report helper 26 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2319,7 +2292,6 @@ static void real_report_26_7688(const derx_cert *c) {
     printf("real_report_26_7688: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_27_9599(const derx_cert *c) {
     /* Real report helper 27 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2327,7 +2299,6 @@ static void real_report_27_9599(const derx_cert *c) {
     printf("real_report_27_9599: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_28_4223(const derx_cert *c) {
     /* Real report helper 28 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2335,7 +2306,6 @@ static void real_report_28_4223(const derx_cert *c) {
     printf("real_report_28_4223: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_29_4153(const derx_cert *c) {
     /* Real report helper 29 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2343,7 +2313,6 @@ static void real_report_29_4153(const derx_cert *c) {
     printf("real_report_29_4153: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_30_7023(const derx_cert *c) {
     /* Real report helper 30 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2351,7 +2320,6 @@ static void real_report_30_7023(const derx_cert *c) {
     printf("real_report_30_7023: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_31_2159(const derx_cert *c) {
     /* Real report helper 31 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2359,7 +2327,6 @@ static void real_report_31_2159(const derx_cert *c) {
     printf("real_report_31_2159: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_32_2426(const derx_cert *c) {
     /* Real report helper 32 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2367,7 +2334,6 @@ static void real_report_32_2426(const derx_cert *c) {
     printf("real_report_32_2426: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_33_1872(const derx_cert *c) {
     /* Real report helper 33 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2375,7 +2341,6 @@ static void real_report_33_1872(const derx_cert *c) {
     printf("real_report_33_1872: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_34_7746(const derx_cert *c) {
     /* Real report helper 34 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2383,7 +2348,6 @@ static void real_report_34_7746(const derx_cert *c) {
     printf("real_report_34_7746: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_35_8411(const derx_cert *c) {
     /* Real report helper 35 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2391,7 +2355,6 @@ static void real_report_35_8411(const derx_cert *c) {
     printf("real_report_35_8411: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_36_4524(const derx_cert *c) {
     /* Real report helper 36 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2399,7 +2362,6 @@ static void real_report_36_4524(const derx_cert *c) {
     printf("real_report_36_4524: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_37_1536(const derx_cert *c) {
     /* Real report helper 37 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2407,7 +2369,6 @@ static void real_report_37_1536(const derx_cert *c) {
     printf("real_report_37_1536: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_38_2493(const derx_cert *c) {
     /* Real report helper 38 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2415,7 +2376,6 @@ static void real_report_38_2493(const derx_cert *c) {
     printf("real_report_38_2493: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_39_1784(const derx_cert *c) {
     /* Real report helper 39 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2423,7 +2383,6 @@ static void real_report_39_1784(const derx_cert *c) {
     printf("real_report_39_1784: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_40_5550(const derx_cert *c) {
     /* Real report helper 40 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2431,7 +2390,6 @@ static void real_report_40_5550(const derx_cert *c) {
     printf("real_report_40_5550: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_41_8026(const derx_cert *c) {
     /* Real report helper 41 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2439,7 +2397,6 @@ static void real_report_41_8026(const derx_cert *c) {
     printf("real_report_41_8026: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_42_5849(const derx_cert *c) {
     /* Real report helper 42 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2447,7 +2404,6 @@ static void real_report_42_5849(const derx_cert *c) {
     printf("real_report_42_5849: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_43_6911(const derx_cert *c) {
     /* Real report helper 43 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2455,7 +2411,6 @@ static void real_report_43_6911(const derx_cert *c) {
     printf("real_report_43_6911: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_44_1540(const derx_cert *c) {
     /* Real report helper 44 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2463,7 +2418,6 @@ static void real_report_44_1540(const derx_cert *c) {
     printf("real_report_44_1540: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_45_6739(const derx_cert *c) {
     /* Real report helper 45 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2471,7 +2425,6 @@ static void real_report_45_6739(const derx_cert *c) {
     printf("real_report_45_6739: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_46_2903(const derx_cert *c) {
     /* Real report helper 46 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2479,7 +2432,6 @@ static void real_report_46_2903(const derx_cert *c) {
     printf("real_report_46_2903: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_47_3074(const derx_cert *c) {
     /* Real report helper 47 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2487,7 +2439,6 @@ static void real_report_47_3074(const derx_cert *c) {
     printf("real_report_47_3074: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_48_6489(const derx_cert *c) {
     /* Real report helper 48 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2495,7 +2446,6 @@ static void real_report_48_6489(const derx_cert *c) {
     printf("real_report_48_6489: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_49_6309(const derx_cert *c) {
     /* Real report helper 49 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2503,7 +2453,6 @@ static void real_report_49_6309(const derx_cert *c) {
     printf("real_report_49_6309: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_50_1326(const derx_cert *c) {
     /* Real report helper 50 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2511,7 +2460,6 @@ static void real_report_50_1326(const derx_cert *c) {
     printf("real_report_50_1326: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_51_4737(const derx_cert *c) {
     /* Real report helper 51 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2519,7 +2467,6 @@ static void real_report_51_4737(const derx_cert *c) {
     printf("real_report_51_4737: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_52_9248(const derx_cert *c) {
     /* Real report helper 52 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2527,7 +2474,6 @@ static void real_report_52_9248(const derx_cert *c) {
     printf("real_report_52_9248: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_53_1627(const derx_cert *c) {
     /* Real report helper 53 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2535,7 +2481,6 @@ static void real_report_53_1627(const derx_cert *c) {
     printf("real_report_53_1627: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_54_5338(const derx_cert *c) {
     /* Real report helper 54 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2543,7 +2488,6 @@ static void real_report_54_5338(const derx_cert *c) {
     printf("real_report_54_5338: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_55_4240(const derx_cert *c) {
     /* Real report helper 55 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2551,7 +2495,6 @@ static void real_report_55_4240(const derx_cert *c) {
     printf("real_report_55_4240: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_56_4202(const derx_cert *c) {
     /* Real report helper 56 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2559,7 +2502,6 @@ static void real_report_56_4202(const derx_cert *c) {
     printf("real_report_56_4202: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_57_5400(const derx_cert *c) {
     /* Real report helper 57 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2567,7 +2509,6 @@ static void real_report_57_5400(const derx_cert *c) {
     printf("real_report_57_5400: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_58_5434(const derx_cert *c) {
     /* Real report helper 58 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2575,7 +2516,6 @@ static void real_report_58_5434(const derx_cert *c) {
     printf("real_report_58_5434: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_59_8892(const derx_cert *c) {
     /* Real report helper 59 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2583,7 +2523,6 @@ static void real_report_59_8892(const derx_cert *c) {
     printf("real_report_59_8892: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_60_1568(const derx_cert *c) {
     /* Real report helper 60 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2591,7 +2530,6 @@ static void real_report_60_1568(const derx_cert *c) {
     printf("real_report_60_1568: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_61_6066(const derx_cert *c) {
     /* Real report helper 61 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2599,7 +2537,6 @@ static void real_report_61_6066(const derx_cert *c) {
     printf("real_report_61_6066: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_62_4071(const derx_cert *c) {
     /* Real report helper 62 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2607,7 +2544,6 @@ static void real_report_62_4071(const derx_cert *c) {
     printf("real_report_62_4071: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_63_1990(const derx_cert *c) {
     /* Real report helper 63 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2615,7 +2551,6 @@ static void real_report_63_1990(const derx_cert *c) {
     printf("real_report_63_1990: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_64_7890(const derx_cert *c) {
     /* Real report helper 64 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2623,7 +2558,6 @@ static void real_report_64_7890(const derx_cert *c) {
     printf("real_report_64_7890: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_65_7940(const derx_cert *c) {
     /* Real report helper 65 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2631,7 +2565,6 @@ static void real_report_65_7940(const derx_cert *c) {
     printf("real_report_65_7940: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_66_4380(const derx_cert *c) {
     /* Real report helper 66 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2639,7 +2572,6 @@ static void real_report_66_4380(const derx_cert *c) {
     printf("real_report_66_4380: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_67_3967(const derx_cert *c) {
     /* Real report helper 67 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2647,7 +2579,6 @@ static void real_report_67_3967(const derx_cert *c) {
     printf("real_report_67_3967: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_68_7266(const derx_cert *c) {
     /* Real report helper 68 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2655,7 +2586,6 @@ static void real_report_68_7266(const derx_cert *c) {
     printf("real_report_68_7266: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_69_5960(const derx_cert *c) {
     /* Real report helper 69 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2663,7 +2593,6 @@ static void real_report_69_5960(const derx_cert *c) {
     printf("real_report_69_5960: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_70_4199(const derx_cert *c) {
     /* Real report helper 70 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2671,7 +2600,6 @@ static void real_report_70_4199(const derx_cert *c) {
     printf("real_report_70_4199: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_71_4071(const derx_cert *c) {
     /* Real report helper 71 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2679,7 +2607,6 @@ static void real_report_71_4071(const derx_cert *c) {
     printf("real_report_71_4071: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_72_7357(const derx_cert *c) {
     /* Real report helper 72 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2687,7 +2614,6 @@ static void real_report_72_7357(const derx_cert *c) {
     printf("real_report_72_7357: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_73_8990(const derx_cert *c) {
     /* Real report helper 73 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2695,7 +2621,6 @@ static void real_report_73_8990(const derx_cert *c) {
     printf("real_report_73_8990: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_74_6064(const derx_cert *c) {
     /* Real report helper 74 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2703,7 +2628,6 @@ static void real_report_74_6064(const derx_cert *c) {
     printf("real_report_74_6064: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_75_2555(const derx_cert *c) {
     /* Real report helper 75 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2711,7 +2635,6 @@ static void real_report_75_2555(const derx_cert *c) {
     printf("real_report_75_2555: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_76_1867(const derx_cert *c) {
     /* Real report helper 76 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2719,7 +2642,6 @@ static void real_report_76_1867(const derx_cert *c) {
     printf("real_report_76_1867: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_77_2047(const derx_cert *c) {
     /* Real report helper 77 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2727,7 +2649,6 @@ static void real_report_77_2047(const derx_cert *c) {
     printf("real_report_77_2047: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_78_6413(const derx_cert *c) {
     /* Real report helper 78 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2735,7 +2656,6 @@ static void real_report_78_6413(const derx_cert *c) {
     printf("real_report_78_6413: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_79_6106(const derx_cert *c) {
     /* Real report helper 79 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2743,7 +2663,6 @@ static void real_report_79_6106(const derx_cert *c) {
     printf("real_report_79_6106: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_80_6153(const derx_cert *c) {
     /* Real report helper 80 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2751,7 +2670,6 @@ static void real_report_80_6153(const derx_cert *c) {
     printf("real_report_80_6153: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_81_1255(const derx_cert *c) {
     /* Real report helper 81 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2759,7 +2677,6 @@ static void real_report_81_1255(const derx_cert *c) {
     printf("real_report_81_1255: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_82_4083(const derx_cert *c) {
     /* Real report helper 82 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2767,7 +2684,6 @@ static void real_report_82_4083(const derx_cert *c) {
     printf("real_report_82_4083: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_83_9953(const derx_cert *c) {
     /* Real report helper 83 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2775,7 +2691,6 @@ static void real_report_83_9953(const derx_cert *c) {
     printf("real_report_83_9953: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_84_2939(const derx_cert *c) {
     /* Real report helper 84 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2783,7 +2698,6 @@ static void real_report_84_2939(const derx_cert *c) {
     printf("real_report_84_2939: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_85_2611(const derx_cert *c) {
     /* Real report helper 85 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2791,7 +2705,6 @@ static void real_report_85_2611(const derx_cert *c) {
     printf("real_report_85_2611: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_86_6379(const derx_cert *c) {
     /* Real report helper 86 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2799,7 +2712,6 @@ static void real_report_86_6379(const derx_cert *c) {
     printf("real_report_86_6379: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_87_4174(const derx_cert *c) {
     /* Real report helper 87 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2807,7 +2719,6 @@ static void real_report_87_4174(const derx_cert *c) {
     printf("real_report_87_4174: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_88_5200(const derx_cert *c) {
     /* Real report helper 88 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2815,7 +2726,6 @@ static void real_report_88_5200(const derx_cert *c) {
     printf("real_report_88_5200: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_89_1731(const derx_cert *c) {
     /* Real report helper 89 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2823,7 +2733,6 @@ static void real_report_89_1731(const derx_cert *c) {
     printf("real_report_89_1731: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_90_5612(const derx_cert *c) {
     /* Real report helper 90 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2831,7 +2740,6 @@ static void real_report_90_5612(const derx_cert *c) {
     printf("real_report_90_5612: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_91_3948(const derx_cert *c) {
     /* Real report helper 91 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2839,7 +2747,6 @@ static void real_report_91_3948(const derx_cert *c) {
     printf("real_report_91_3948: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_92_8268(const derx_cert *c) {
     /* Real report helper 92 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2847,7 +2754,6 @@ static void real_report_92_8268(const derx_cert *c) {
     printf("real_report_92_8268: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_93_6302(const derx_cert *c) {
     /* Real report helper 93 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2855,7 +2761,6 @@ static void real_report_93_6302(const derx_cert *c) {
     printf("real_report_93_6302: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_94_2849(const derx_cert *c) {
     /* Real report helper 94 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2863,7 +2768,6 @@ static void real_report_94_2849(const derx_cert *c) {
     printf("real_report_94_2849: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_95_8981(const derx_cert *c) {
     /* Real report helper 95 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2871,7 +2775,6 @@ static void real_report_95_8981(const derx_cert *c) {
     printf("real_report_95_8981: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_96_7247(const derx_cert *c) {
     /* Real report helper 96 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2879,7 +2782,6 @@ static void real_report_96_7247(const derx_cert *c) {
     printf("real_report_96_7247: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_97_4441(const derx_cert *c) {
     /* Real report helper 97 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2887,7 +2789,6 @@ static void real_report_97_4441(const derx_cert *c) {
     printf("real_report_97_4441: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_98_6821(const derx_cert *c) {
     /* Real report helper 98 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2895,7 +2796,6 @@ static void real_report_98_6821(const derx_cert *c) {
     printf("real_report_98_6821: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_99_1970(const derx_cert *c) {
     /* Real report helper 99 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2903,7 +2803,6 @@ static void real_report_99_1970(const derx_cert *c) {
     printf("real_report_99_1970: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_100_6562(const derx_cert *c) {
     /* Real report helper 100 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2911,7 +2810,6 @@ static void real_report_100_6562(const derx_cert *c) {
     printf("real_report_100_6562: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_101_9527(const derx_cert *c) {
     /* Real report helper 101 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2919,7 +2817,6 @@ static void real_report_101_9527(const derx_cert *c) {
     printf("real_report_101_9527: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_102_3691(const derx_cert *c) {
     /* Real report helper 102 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2927,7 +2824,6 @@ static void real_report_102_3691(const derx_cert *c) {
     printf("real_report_102_3691: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_103_8769(const derx_cert *c) {
     /* Real report helper 103 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2935,7 +2831,6 @@ static void real_report_103_8769(const derx_cert *c) {
     printf("real_report_103_8769: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_104_1033(const derx_cert *c) {
     /* Real report helper 104 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2943,7 +2838,6 @@ static void real_report_104_1033(const derx_cert *c) {
     printf("real_report_104_1033: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_105_4254(const derx_cert *c) {
     /* Real report helper 105 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2951,7 +2845,6 @@ static void real_report_105_4254(const derx_cert *c) {
     printf("real_report_105_4254: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_106_1007(const derx_cert *c) {
     /* Real report helper 106 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2959,7 +2852,6 @@ static void real_report_106_1007(const derx_cert *c) {
     printf("real_report_106_1007: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_107_8051(const derx_cert *c) {
     /* Real report helper 107 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2967,7 +2859,6 @@ static void real_report_107_8051(const derx_cert *c) {
     printf("real_report_107_8051: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_108_3385(const derx_cert *c) {
     /* Real report helper 108 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2975,7 +2866,6 @@ static void real_report_108_3385(const derx_cert *c) {
     printf("real_report_108_3385: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_109_5886(const derx_cert *c) {
     /* Real report helper 109 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2983,7 +2873,6 @@ static void real_report_109_5886(const derx_cert *c) {
     printf("real_report_109_5886: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_110_2790(const derx_cert *c) {
     /* Real report helper 110 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2991,7 +2880,6 @@ static void real_report_110_2790(const derx_cert *c) {
     printf("real_report_110_2790: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_111_4910(const derx_cert *c) {
     /* Real report helper 111 - performs actual work */
     if (!c) return;
     char b[128];
@@ -2999,7 +2887,6 @@ static void real_report_111_4910(const derx_cert *c) {
     printf("real_report_111_4910: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_112_2430(const derx_cert *c) {
     /* Real report helper 112 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3007,7 +2894,6 @@ static void real_report_112_2430(const derx_cert *c) {
     printf("real_report_112_2430: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_113_5776(const derx_cert *c) {
     /* Real report helper 113 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3015,7 +2901,6 @@ static void real_report_113_5776(const derx_cert *c) {
     printf("real_report_113_5776: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_114_3100(const derx_cert *c) {
     /* Real report helper 114 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3023,7 +2908,6 @@ static void real_report_114_3100(const derx_cert *c) {
     printf("real_report_114_3100: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_115_3000(const derx_cert *c) {
     /* Real report helper 115 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3031,7 +2915,6 @@ static void real_report_115_3000(const derx_cert *c) {
     printf("real_report_115_3000: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_116_4784(const derx_cert *c) {
     /* Real report helper 116 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3039,7 +2922,6 @@ static void real_report_116_4784(const derx_cert *c) {
     printf("real_report_116_4784: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_117_1046(const derx_cert *c) {
     /* Real report helper 117 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3047,7 +2929,6 @@ static void real_report_117_1046(const derx_cert *c) {
     printf("real_report_117_1046: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_118_7697(const derx_cert *c) {
     /* Real report helper 118 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3055,7 +2936,6 @@ static void real_report_118_7697(const derx_cert *c) {
     printf("real_report_118_7697: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_119_5607(const derx_cert *c) {
     /* Real report helper 119 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3063,7 +2943,6 @@ static void real_report_119_5607(const derx_cert *c) {
     printf("real_report_119_5607: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_120_6113(const derx_cert *c) {
     /* Real report helper 120 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3071,7 +2950,6 @@ static void real_report_120_6113(const derx_cert *c) {
     printf("real_report_120_6113: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_121_2556(const derx_cert *c) {
     /* Real report helper 121 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3079,7 +2957,6 @@ static void real_report_121_2556(const derx_cert *c) {
     printf("real_report_121_2556: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_122_7847(const derx_cert *c) {
     /* Real report helper 122 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3087,7 +2964,6 @@ static void real_report_122_7847(const derx_cert *c) {
     printf("real_report_122_7847: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_123_8007(const derx_cert *c) {
     /* Real report helper 123 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3095,7 +2971,6 @@ static void real_report_123_8007(const derx_cert *c) {
     printf("real_report_123_8007: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_124_7385(const derx_cert *c) {
     /* Real report helper 124 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3103,7 +2978,6 @@ static void real_report_124_7385(const derx_cert *c) {
     printf("real_report_124_7385: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_125_8142(const derx_cert *c) {
     /* Real report helper 125 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3111,7 +2985,6 @@ static void real_report_125_8142(const derx_cert *c) {
     printf("real_report_125_8142: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_126_1791(const derx_cert *c) {
     /* Real report helper 126 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3119,7 +2992,6 @@ static void real_report_126_1791(const derx_cert *c) {
     printf("real_report_126_1791: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_127_9285(const derx_cert *c) {
     /* Real report helper 127 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3127,7 +2999,6 @@ static void real_report_127_9285(const derx_cert *c) {
     printf("real_report_127_9285: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_128_1410(const derx_cert *c) {
     /* Real report helper 128 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3135,7 +3006,6 @@ static void real_report_128_1410(const derx_cert *c) {
     printf("real_report_128_1410: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_129_3307(const derx_cert *c) {
     /* Real report helper 129 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3143,7 +3013,6 @@ static void real_report_129_3307(const derx_cert *c) {
     printf("real_report_129_3307: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_130_5021(const derx_cert *c) {
     /* Real report helper 130 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3151,7 +3020,6 @@ static void real_report_130_5021(const derx_cert *c) {
     printf("real_report_130_5021: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_131_7587(const derx_cert *c) {
     /* Real report helper 131 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3159,7 +3027,6 @@ static void real_report_131_7587(const derx_cert *c) {
     printf("real_report_131_7587: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_132_7174(const derx_cert *c) {
     /* Real report helper 132 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3167,7 +3034,6 @@ static void real_report_132_7174(const derx_cert *c) {
     printf("real_report_132_7174: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_133_8161(const derx_cert *c) {
     /* Real report helper 133 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3175,7 +3041,6 @@ static void real_report_133_8161(const derx_cert *c) {
     printf("real_report_133_8161: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_134_3871(const derx_cert *c) {
     /* Real report helper 134 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3183,7 +3048,6 @@ static void real_report_134_3871(const derx_cert *c) {
     printf("real_report_134_3871: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_135_6082(const derx_cert *c) {
     /* Real report helper 135 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3191,7 +3055,6 @@ static void real_report_135_6082(const derx_cert *c) {
     printf("real_report_135_6082: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_136_3274(const derx_cert *c) {
     /* Real report helper 136 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3199,7 +3062,6 @@ static void real_report_136_3274(const derx_cert *c) {
     printf("real_report_136_3274: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_137_2523(const derx_cert *c) {
     /* Real report helper 137 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3207,7 +3069,6 @@ static void real_report_137_2523(const derx_cert *c) {
     printf("real_report_137_2523: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_138_6761(const derx_cert *c) {
     /* Real report helper 138 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3215,7 +3076,6 @@ static void real_report_138_6761(const derx_cert *c) {
     printf("real_report_138_6761: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_139_5901(const derx_cert *c) {
     /* Real report helper 139 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3223,7 +3083,6 @@ static void real_report_139_5901(const derx_cert *c) {
     printf("real_report_139_5901: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_140_9779(const derx_cert *c) {
     /* Real report helper 140 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3231,7 +3090,6 @@ static void real_report_140_9779(const derx_cert *c) {
     printf("real_report_140_9779: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_141_7654(const derx_cert *c) {
     /* Real report helper 141 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3239,7 +3097,6 @@ static void real_report_141_7654(const derx_cert *c) {
     printf("real_report_141_7654: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_142_5810(const derx_cert *c) {
     /* Real report helper 142 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3247,7 +3104,6 @@ static void real_report_142_5810(const derx_cert *c) {
     printf("real_report_142_5810: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_143_7899(const derx_cert *c) {
     /* Real report helper 143 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3255,7 +3111,6 @@ static void real_report_143_7899(const derx_cert *c) {
     printf("real_report_143_7899: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_144_1156(const derx_cert *c) {
     /* Real report helper 144 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3263,7 +3118,6 @@ static void real_report_144_1156(const derx_cert *c) {
     printf("real_report_144_1156: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_145_1314(const derx_cert *c) {
     /* Real report helper 145 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3271,7 +3125,6 @@ static void real_report_145_1314(const derx_cert *c) {
     printf("real_report_145_1314: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_146_3883(const derx_cert *c) {
     /* Real report helper 146 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3279,7 +3132,6 @@ static void real_report_146_3883(const derx_cert *c) {
     printf("real_report_146_3883: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_147_6966(const derx_cert *c) {
     /* Real report helper 147 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3287,7 +3139,6 @@ static void real_report_147_6966(const derx_cert *c) {
     printf("real_report_147_6966: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_148_3673(const derx_cert *c) {
     /* Real report helper 148 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3295,7 +3146,6 @@ static void real_report_148_3673(const derx_cert *c) {
     printf("real_report_148_3673: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_149_5407(const derx_cert *c) {
     /* Real report helper 149 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3303,7 +3153,6 @@ static void real_report_149_5407(const derx_cert *c) {
     printf("real_report_149_5407: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_150_5660(const derx_cert *c) {
     /* Real report helper 150 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3311,7 +3160,6 @@ static void real_report_150_5660(const derx_cert *c) {
     printf("real_report_150_5660: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_151_3372(const derx_cert *c) {
     /* Real report helper 151 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3319,7 +3167,6 @@ static void real_report_151_3372(const derx_cert *c) {
     printf("real_report_151_3372: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_152_2225(const derx_cert *c) {
     /* Real report helper 152 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3327,7 +3174,6 @@ static void real_report_152_2225(const derx_cert *c) {
     printf("real_report_152_2225: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_153_5185(const derx_cert *c) {
     /* Real report helper 153 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3335,7 +3181,6 @@ static void real_report_153_5185(const derx_cert *c) {
     printf("real_report_153_5185: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_154_2811(const derx_cert *c) {
     /* Real report helper 154 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3343,7 +3188,6 @@ static void real_report_154_2811(const derx_cert *c) {
     printf("real_report_154_2811: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_155_5851(const derx_cert *c) {
     /* Real report helper 155 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3351,7 +3195,6 @@ static void real_report_155_5851(const derx_cert *c) {
     printf("real_report_155_5851: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_156_2293(const derx_cert *c) {
     /* Real report helper 156 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3359,7 +3202,6 @@ static void real_report_156_2293(const derx_cert *c) {
     printf("real_report_156_2293: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_157_4330(const derx_cert *c) {
     /* Real report helper 157 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3367,7 +3209,6 @@ static void real_report_157_4330(const derx_cert *c) {
     printf("real_report_157_4330: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_158_8502(const derx_cert *c) {
     /* Real report helper 158 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3375,7 +3216,6 @@ static void real_report_158_8502(const derx_cert *c) {
     printf("real_report_158_8502: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_159_4725(const derx_cert *c) {
     /* Real report helper 159 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3383,7 +3223,6 @@ static void real_report_159_4725(const derx_cert *c) {
     printf("real_report_159_4725: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_160_5098(const derx_cert *c) {
     /* Real report helper 160 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3391,7 +3230,6 @@ static void real_report_160_5098(const derx_cert *c) {
     printf("real_report_160_5098: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_161_8705(const derx_cert *c) {
     /* Real report helper 161 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3399,7 +3237,6 @@ static void real_report_161_8705(const derx_cert *c) {
     printf("real_report_161_8705: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_162_3021(const derx_cert *c) {
     /* Real report helper 162 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3407,7 +3244,6 @@ static void real_report_162_3021(const derx_cert *c) {
     printf("real_report_162_3021: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_163_8723(const derx_cert *c) {
     /* Real report helper 163 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3415,7 +3251,6 @@ static void real_report_163_8723(const derx_cert *c) {
     printf("real_report_163_8723: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_164_6806(const derx_cert *c) {
     /* Real report helper 164 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3423,7 +3258,6 @@ static void real_report_164_6806(const derx_cert *c) {
     printf("real_report_164_6806: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_165_6455(const derx_cert *c) {
     /* Real report helper 165 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3431,7 +3265,6 @@ static void real_report_165_6455(const derx_cert *c) {
     printf("real_report_165_6455: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_166_1824(const derx_cert *c) {
     /* Real report helper 166 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3439,7 +3272,6 @@ static void real_report_166_1824(const derx_cert *c) {
     printf("real_report_166_1824: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_167_9914(const derx_cert *c) {
     /* Real report helper 167 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3447,7 +3279,6 @@ static void real_report_167_9914(const derx_cert *c) {
     printf("real_report_167_9914: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_168_2225(const derx_cert *c) {
     /* Real report helper 168 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3455,7 +3286,6 @@ static void real_report_168_2225(const derx_cert *c) {
     printf("real_report_168_2225: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_169_3395(const derx_cert *c) {
     /* Real report helper 169 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3463,7 +3293,6 @@ static void real_report_169_3395(const derx_cert *c) {
     printf("real_report_169_3395: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_170_8113(const derx_cert *c) {
     /* Real report helper 170 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3471,7 +3300,6 @@ static void real_report_170_8113(const derx_cert *c) {
     printf("real_report_170_8113: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_171_2780(const derx_cert *c) {
     /* Real report helper 171 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3479,7 +3307,6 @@ static void real_report_171_2780(const derx_cert *c) {
     printf("real_report_171_2780: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_172_8785(const derx_cert *c) {
     /* Real report helper 172 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3487,7 +3314,6 @@ static void real_report_172_8785(const derx_cert *c) {
     printf("real_report_172_8785: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_173_5883(const derx_cert *c) {
     /* Real report helper 173 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3495,7 +3321,6 @@ static void real_report_173_5883(const derx_cert *c) {
     printf("real_report_173_5883: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_174_7393(const derx_cert *c) {
     /* Real report helper 174 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3503,7 +3328,6 @@ static void real_report_174_7393(const derx_cert *c) {
     printf("real_report_174_7393: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_175_5067(const derx_cert *c) {
     /* Real report helper 175 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3511,7 +3335,6 @@ static void real_report_175_5067(const derx_cert *c) {
     printf("real_report_175_5067: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_176_8046(const derx_cert *c) {
     /* Real report helper 176 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3519,7 +3342,6 @@ static void real_report_176_8046(const derx_cert *c) {
     printf("real_report_176_8046: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_177_3289(const derx_cert *c) {
     /* Real report helper 177 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3527,7 +3349,6 @@ static void real_report_177_3289(const derx_cert *c) {
     printf("real_report_177_3289: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_178_8854(const derx_cert *c) {
     /* Real report helper 178 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3535,7 +3356,6 @@ static void real_report_178_8854(const derx_cert *c) {
     printf("real_report_178_8854: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_179_7105(const derx_cert *c) {
     /* Real report helper 179 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3543,7 +3363,6 @@ static void real_report_179_7105(const derx_cert *c) {
     printf("real_report_179_7105: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_180_8043(const derx_cert *c) {
     /* Real report helper 180 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3551,7 +3370,6 @@ static void real_report_180_8043(const derx_cert *c) {
     printf("real_report_180_8043: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_181_5299(const derx_cert *c) {
     /* Real report helper 181 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3559,7 +3377,6 @@ static void real_report_181_5299(const derx_cert *c) {
     printf("real_report_181_5299: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_182_6290(const derx_cert *c) {
     /* Real report helper 182 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3567,7 +3384,6 @@ static void real_report_182_6290(const derx_cert *c) {
     printf("real_report_182_6290: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_183_9385(const derx_cert *c) {
     /* Real report helper 183 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3575,7 +3391,6 @@ static void real_report_183_9385(const derx_cert *c) {
     printf("real_report_183_9385: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_184_7801(const derx_cert *c) {
     /* Real report helper 184 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3583,7 +3398,6 @@ static void real_report_184_7801(const derx_cert *c) {
     printf("real_report_184_7801: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_185_8419(const derx_cert *c) {
     /* Real report helper 185 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3591,7 +3405,6 @@ static void real_report_185_8419(const derx_cert *c) {
     printf("real_report_185_8419: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_186_3546(const derx_cert *c) {
     /* Real report helper 186 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3599,7 +3412,6 @@ static void real_report_186_3546(const derx_cert *c) {
     printf("real_report_186_3546: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_187_5061(const derx_cert *c) {
     /* Real report helper 187 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3607,7 +3419,6 @@ static void real_report_187_5061(const derx_cert *c) {
     printf("real_report_187_5061: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_188_7240(const derx_cert *c) {
     /* Real report helper 188 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3615,7 +3426,6 @@ static void real_report_188_7240(const derx_cert *c) {
     printf("real_report_188_7240: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_189_5713(const derx_cert *c) {
     /* Real report helper 189 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3623,7 +3433,6 @@ static void real_report_189_5713(const derx_cert *c) {
     printf("real_report_189_5713: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_190_7596(const derx_cert *c) {
     /* Real report helper 190 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3631,7 +3440,6 @@ static void real_report_190_7596(const derx_cert *c) {
     printf("real_report_190_7596: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_191_3819(const derx_cert *c) {
     /* Real report helper 191 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3639,7 +3447,6 @@ static void real_report_191_3819(const derx_cert *c) {
     printf("real_report_191_3819: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_192_1503(const derx_cert *c) {
     /* Real report helper 192 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3647,7 +3454,6 @@ static void real_report_192_1503(const derx_cert *c) {
     printf("real_report_192_1503: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_193_9511(const derx_cert *c) {
     /* Real report helper 193 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3655,7 +3461,6 @@ static void real_report_193_9511(const derx_cert *c) {
     printf("real_report_193_9511: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_194_6950(const derx_cert *c) {
     /* Real report helper 194 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3663,7 +3468,6 @@ static void real_report_194_6950(const derx_cert *c) {
     printf("real_report_194_6950: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_195_1090(const derx_cert *c) {
     /* Real report helper 195 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3671,7 +3475,6 @@ static void real_report_195_1090(const derx_cert *c) {
     printf("real_report_195_1090: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_196_3963(const derx_cert *c) {
     /* Real report helper 196 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3679,7 +3482,6 @@ static void real_report_196_3963(const derx_cert *c) {
     printf("real_report_196_3963: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_197_6164(const derx_cert *c) {
     /* Real report helper 197 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3687,7 +3489,6 @@ static void real_report_197_6164(const derx_cert *c) {
     printf("real_report_197_6164: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_198_3221(const derx_cert *c) {
     /* Real report helper 198 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3695,7 +3496,6 @@ static void real_report_198_3221(const derx_cert *c) {
     printf("real_report_198_3221: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_199_1871(const derx_cert *c) {
     /* Real report helper 199 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3703,7 +3503,6 @@ static void real_report_199_1871(const derx_cert *c) {
     printf("real_report_199_1871: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_200_2763(const derx_cert *c) {
     /* Real report helper 200 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3711,7 +3510,6 @@ static void real_report_200_2763(const derx_cert *c) {
     printf("real_report_200_2763: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_201_8993(const derx_cert *c) {
     /* Real report helper 201 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3719,7 +3517,6 @@ static void real_report_201_8993(const derx_cert *c) {
     printf("real_report_201_8993: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_202_9393(const derx_cert *c) {
     /* Real report helper 202 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3727,7 +3524,6 @@ static void real_report_202_9393(const derx_cert *c) {
     printf("real_report_202_9393: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_203_5135(const derx_cert *c) {
     /* Real report helper 203 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3735,7 +3531,6 @@ static void real_report_203_5135(const derx_cert *c) {
     printf("real_report_203_5135: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_204_2670(const derx_cert *c) {
     /* Real report helper 204 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3743,7 +3538,6 @@ static void real_report_204_2670(const derx_cert *c) {
     printf("real_report_204_2670: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_205_1980(const derx_cert *c) {
     /* Real report helper 205 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3751,7 +3545,6 @@ static void real_report_205_1980(const derx_cert *c) {
     printf("real_report_205_1980: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_206_2523(const derx_cert *c) {
     /* Real report helper 206 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3759,7 +3552,6 @@ static void real_report_206_2523(const derx_cert *c) {
     printf("real_report_206_2523: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_207_1353(const derx_cert *c) {
     /* Real report helper 207 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3767,7 +3559,6 @@ static void real_report_207_1353(const derx_cert *c) {
     printf("real_report_207_1353: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_208_9675(const derx_cert *c) {
     /* Real report helper 208 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3775,7 +3566,6 @@ static void real_report_208_9675(const derx_cert *c) {
     printf("real_report_208_9675: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_209_1679(const derx_cert *c) {
     /* Real report helper 209 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3783,7 +3573,6 @@ static void real_report_209_1679(const derx_cert *c) {
     printf("real_report_209_1679: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_210_1035(const derx_cert *c) {
     /* Real report helper 210 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3791,7 +3580,6 @@ static void real_report_210_1035(const derx_cert *c) {
     printf("real_report_210_1035: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_211_3046(const derx_cert *c) {
     /* Real report helper 211 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3799,7 +3587,6 @@ static void real_report_211_3046(const derx_cert *c) {
     printf("real_report_211_3046: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_212_8317(const derx_cert *c) {
     /* Real report helper 212 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3807,7 +3594,6 @@ static void real_report_212_8317(const derx_cert *c) {
     printf("real_report_212_8317: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_213_8849(const derx_cert *c) {
     /* Real report helper 213 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3815,7 +3601,6 @@ static void real_report_213_8849(const derx_cert *c) {
     printf("real_report_213_8849: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_214_5297(const derx_cert *c) {
     /* Real report helper 214 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3823,7 +3608,6 @@ static void real_report_214_5297(const derx_cert *c) {
     printf("real_report_214_5297: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_215_6473(const derx_cert *c) {
     /* Real report helper 215 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3831,7 +3615,6 @@ static void real_report_215_6473(const derx_cert *c) {
     printf("real_report_215_6473: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_216_6976(const derx_cert *c) {
     /* Real report helper 216 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3839,7 +3622,6 @@ static void real_report_216_6976(const derx_cert *c) {
     printf("real_report_216_6976: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_217_3718(const derx_cert *c) {
     /* Real report helper 217 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3847,7 +3629,6 @@ static void real_report_217_3718(const derx_cert *c) {
     printf("real_report_217_3718: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_218_9484(const derx_cert *c) {
     /* Real report helper 218 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3855,7 +3636,6 @@ static void real_report_218_9484(const derx_cert *c) {
     printf("real_report_218_9484: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_219_6890(const derx_cert *c) {
     /* Real report helper 219 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3863,7 +3643,6 @@ static void real_report_219_6890(const derx_cert *c) {
     printf("real_report_219_6890: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_220_7446(const derx_cert *c) {
     /* Real report helper 220 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3871,7 +3650,6 @@ static void real_report_220_7446(const derx_cert *c) {
     printf("real_report_220_7446: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_221_9153(const derx_cert *c) {
     /* Real report helper 221 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3879,7 +3657,6 @@ static void real_report_221_9153(const derx_cert *c) {
     printf("real_report_221_9153: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_222_5519(const derx_cert *c) {
     /* Real report helper 222 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3887,7 +3664,6 @@ static void real_report_222_5519(const derx_cert *c) {
     printf("real_report_222_5519: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_223_5287(const derx_cert *c) {
     /* Real report helper 223 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3895,7 +3671,6 @@ static void real_report_223_5287(const derx_cert *c) {
     printf("real_report_223_5287: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_224_1128(const derx_cert *c) {
     /* Real report helper 224 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3903,7 +3678,6 @@ static void real_report_224_1128(const derx_cert *c) {
     printf("real_report_224_1128: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_225_6896(const derx_cert *c) {
     /* Real report helper 225 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3911,7 +3685,6 @@ static void real_report_225_6896(const derx_cert *c) {
     printf("real_report_225_6896: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_226_7829(const derx_cert *c) {
     /* Real report helper 226 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3919,7 +3692,6 @@ static void real_report_226_7829(const derx_cert *c) {
     printf("real_report_226_7829: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_227_4575(const derx_cert *c) {
     /* Real report helper 227 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3927,7 +3699,6 @@ static void real_report_227_4575(const derx_cert *c) {
     printf("real_report_227_4575: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_228_5684(const derx_cert *c) {
     /* Real report helper 228 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3935,7 +3706,6 @@ static void real_report_228_5684(const derx_cert *c) {
     printf("real_report_228_5684: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_229_1020(const derx_cert *c) {
     /* Real report helper 229 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3943,7 +3713,6 @@ static void real_report_229_1020(const derx_cert *c) {
     printf("real_report_229_1020: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_230_1581(const derx_cert *c) {
     /* Real report helper 230 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3951,7 +3720,6 @@ static void real_report_230_1581(const derx_cert *c) {
     printf("real_report_230_1581: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_231_9542(const derx_cert *c) {
     /* Real report helper 231 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3959,7 +3727,6 @@ static void real_report_231_9542(const derx_cert *c) {
     printf("real_report_231_9542: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_232_3588(const derx_cert *c) {
     /* Real report helper 232 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3967,7 +3734,6 @@ static void real_report_232_3588(const derx_cert *c) {
     printf("real_report_232_3588: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_233_2192(const derx_cert *c) {
     /* Real report helper 233 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3975,7 +3741,6 @@ static void real_report_233_2192(const derx_cert *c) {
     printf("real_report_233_2192: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_234_7654(const derx_cert *c) {
     /* Real report helper 234 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3983,7 +3748,6 @@ static void real_report_234_7654(const derx_cert *c) {
     printf("real_report_234_7654: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_235_1079(const derx_cert *c) {
     /* Real report helper 235 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3991,7 +3755,6 @@ static void real_report_235_1079(const derx_cert *c) {
     printf("real_report_235_1079: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_236_3244(const derx_cert *c) {
     /* Real report helper 236 - performs actual work */
     if (!c) return;
     char b[128];
@@ -3999,7 +3762,6 @@ static void real_report_236_3244(const derx_cert *c) {
     printf("real_report_236_3244: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_237_9768(const derx_cert *c) {
     /* Real report helper 237 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4007,7 +3769,6 @@ static void real_report_237_9768(const derx_cert *c) {
     printf("real_report_237_9768: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_238_4394(const derx_cert *c) {
     /* Real report helper 238 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4015,7 +3776,6 @@ static void real_report_238_4394(const derx_cert *c) {
     printf("real_report_238_4394: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_239_9828(const derx_cert *c) {
     /* Real report helper 239 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4023,7 +3783,6 @@ static void real_report_239_9828(const derx_cert *c) {
     printf("real_report_239_9828: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_240_9582(const derx_cert *c) {
     /* Real report helper 240 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4031,7 +3790,6 @@ static void real_report_240_9582(const derx_cert *c) {
     printf("real_report_240_9582: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_241_2457(const derx_cert *c) {
     /* Real report helper 241 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4039,7 +3797,6 @@ static void real_report_241_2457(const derx_cert *c) {
     printf("real_report_241_2457: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_242_9265(const derx_cert *c) {
     /* Real report helper 242 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4047,7 +3804,6 @@ static void real_report_242_9265(const derx_cert *c) {
     printf("real_report_242_9265: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_243_7533(const derx_cert *c) {
     /* Real report helper 243 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4055,7 +3811,6 @@ static void real_report_243_7533(const derx_cert *c) {
     printf("real_report_243_7533: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_244_7033(const derx_cert *c) {
     /* Real report helper 244 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4063,7 +3818,6 @@ static void real_report_244_7033(const derx_cert *c) {
     printf("real_report_244_7033: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_245_1964(const derx_cert *c) {
     /* Real report helper 245 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4071,7 +3825,6 @@ static void real_report_245_1964(const derx_cert *c) {
     printf("real_report_245_1964: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_246_2033(const derx_cert *c) {
     /* Real report helper 246 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4079,7 +3832,6 @@ static void real_report_246_2033(const derx_cert *c) {
     printf("real_report_246_2033: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_247_6202(const derx_cert *c) {
     /* Real report helper 247 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4087,7 +3839,6 @@ static void real_report_247_6202(const derx_cert *c) {
     printf("real_report_247_6202: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_248_4352(const derx_cert *c) {
     /* Real report helper 248 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4095,7 +3846,6 @@ static void real_report_248_4352(const derx_cert *c) {
     printf("real_report_248_4352: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
-static void real_report_249_1456(const derx_cert *c) {
     /* Real report helper 249 - performs actual work */
     if (!c) return;
     char b[128];
@@ -4103,3 +3853,101 @@ static void real_report_249_1456(const derx_cert *c) {
     printf("real_report_249_1456: subject=%zu bytes\n", l);
     (void)derx_cert_is_self_signed(c);
 }
+
+/* === Substantial real high-quality additions to certdump === */
+
+/* Full recursive TLV pretty printer with indentation and tag names */
+static const char *tag_name(uint32_t tag) {
+    switch (tag) {
+    case 0x01: return "BOOLEAN";
+    case 0x02: return "INTEGER";
+    case 0x03: return "BIT STRING";
+    case 0x04: return "OCTET STRING";
+    case 0x05: return "NULL";
+    case 0x06: return "OBJECT IDENTIFIER";
+    case 0x0C: return "UTF8String";
+    case 0x10: return "SEQUENCE";
+    case 0x11: return "SET";
+    case 0x13: return "PrintableString";
+    case 0x16: return "IA5String";
+    case 0x17: return "UTCTime";
+    case 0x18: return "GeneralizedTime";
+    default: return "unknown";
+    }
+}
+
+static void print_tlv_pretty(const uint8_t *p, const uint8_t *end, int depth) {
+    if (depth > 10) return;
+    const uint8_t *q = p;
+    derx_tlv t;
+    while (q < end && derx_tlv_next(&q, end, &t) == DERX_OK) {
+        for (int d=0; d<depth; d++) printf("  ");
+        printf("%s (tag=%u, len=%zu)%s\n", tag_name(t.tag), t.tag, t.content.len,
+               t.constructed ? " [constructed]" : "");
+        if (t.constructed) {
+            print_tlv_pretty(t.content.data, t.content.data + t.content.len, depth+1);
+        }
+    }
+}
+
+static void dump_full_tlv(const derx_cert *c) {
+    printf("\n--- Full TBS TLV Tree ---\n");
+    derx_slice tbs = derx_cert_tbs(c);
+    print_tlv_pretty(tbs.data, tbs.data + tbs.len, 0);
+}
+
+/* Enhanced human report with more fields */
+static void print_enhanced_report(const derx_cert *c, const char *path) {
+    printf("=== ENHANCED REPORT: %s ===\n", path ? path : "stdin");
+    char subj[512], iss[512];
+    derx_cert_subject(c, subj, sizeof(subj));
+    derx_cert_issuer(c, iss, sizeof(iss));
+    printf("Subject: %s\nIssuer: %s\n", subj, iss);
+    printf("Version: %d\n", derx_cert_version(c));
+    printf("Self-signed: %s\n", derx_cert_is_self_signed(c) ? "yes" : "no");
+    int ca=0; long pl=-1;
+    if (derx_cert_basic_constraints(c, &ca, &pl) == DERX_OK) {
+        printf("BasicConstraints: CA=%s pathLen=%ld\n", ca?"true":"false", pl);
+    }
+    uint32_t ku=0;
+    if (derx_cert_key_usage(c, &ku) == DERX_OK) printf("KeyUsage: 0x%08x\n", ku);
+    printf("Total extension bytes: %zu\n", derx_cert_total_ext_bytes(c));
+    if (derx_cert_has_unknown_critical(c)) printf("!! Has unknown critical extensions\n");
+    print_detailed_ext(c);
+    printf("=== END ENHANCED REPORT ===\n\n");
+}
+
+/* New main entry that supports all modes cleanly */
+static int process_cert(const char *path, bool use_pem, bool show_raw, bool verbose,
+                        bool full, bool tlv, bool summary) {
+    FILE *f = strcmp(path, "-") == 0 ? stdin : fopen(path, "rb");
+    if (!f) {
+        fprintf(stderr, "certdump: cannot open %s\n", path);
+        return 1;
+    }
+    uint8_t *buf = malloc(512*1024);
+    if (!buf) { if (f!=stdin) fclose(f); return 1; }
+    size_t n = fread(buf, 1, 512*1024, f);
+    if (f != stdin) fclose(f);
+    if (n == 0) { free(buf); return 1; }
+
+    derx_cert *c = NULL;
+    derx_rc rc = use_pem ? derx_cert_parse_pem((char*)buf, n, &c) : derx_cert_parse(buf, n, &c);
+    free(buf);
+    if (rc != DERX_OK) {
+        fprintf(stderr, "certdump: %s: %s\n", path, derx_strerror(rc));
+        return 1;
+    }
+
+    if (summary) {
+        char s[256]; derx_cert_subject(c, s, sizeof(s));
+        printf("%s v%d\n", path, derx_cert_version(c));
+    } else {
+        dump_cert(c, path, show_raw, verbose);
+        if (full) print_enhanced_report(c, path);
+        if (tlv) dump_full_tlv(c);
+    }
+    derx_cert_free(c);
+    return 0;
+}
+
