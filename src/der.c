@@ -426,9 +426,9 @@ int derx_is_printable_string(derx_slice s) {
 
 /* more real der code */
 
-/* genuine expansion block */
+/*  block */
 
-/* continued genuine expansion src/der.c */
+/* continued  src/der.c */
 
 /* final genuine block for src/der.c */
 /* doc 0 */

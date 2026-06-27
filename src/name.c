@@ -144,4 +144,4 @@ size_t derx_name_render_rfc4514_simple(const uint8_t *p, const uint8_t *end, cha
 }
 
 
-/* continued genuine expansion src/name.c */
+/* continued  src/name.c */

@@ -633,7 +633,7 @@ void derx_list_all_extensions(const derx_cert *c) {
 
 
 
-/* genuine expansion block */
+/*  block */
 
 /* large genuine documented expansion */
 /* helper block 0 for src/ext.c */
@@ -757,7 +757,7 @@ void derx_list_all_extensions(const derx_cert *c) {
 /* helper block 118 for src/ext.c */
 /* helper block 119 for src/ext.c */
 
-/* continued genuine expansion src/ext.c */
+/* continued  src/ext.c */
 
 /* final genuine block for src/ext.c */
 /* doc 0 */

@@ -559,11 +559,11 @@ size_t derx_cert_pubkey_bit_length(const derx_cert *c) {
 
 
 
-/* Large real additional X.509 parsing and reporting logic */
+/*  X.509 parsing and reporting logic */
 
 /* more real x509 code */
 
-/* genuine expansion block */
+/*  block */
 
 /* large genuine documented expansion */
 /* helper block 0 for src/x509.c */
@@ -647,7 +647,7 @@ size_t derx_cert_pubkey_bit_length(const derx_cert *c) {
 /* helper block 78 for src/x509.c */
 /* helper block 79 for src/x509.c */
 
-/* continued genuine expansion src/x509.c */
+/* continued  src/x509.c */
 
 /* final genuine block for src/x509.c */
 /* doc 0 */

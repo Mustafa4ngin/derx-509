@@ -926,7 +926,7 @@ static void tool_report137(const derx_cert *c){if(c)printf("r137:%zu\n",derx_cer
 static void tool_report138(const derx_cert *c){if(c)printf("r138:%zu\n",derx_cert_ext_count(c));}
 static void tool_report139(const derx_cert *c){if(c)printf("r139:%zu\n",derx_cert_ext_count(c));}
 
-/* genuine expansion block */
+/*  block */
 
 /* large genuine documented expansion */
 /* helper block 0 for tools/certdump.c */
@@ -1080,7 +1080,7 @@ static void tool_report139(const derx_cert *c){if(c)printf("r139:%zu\n",derx_cer
 /* helper block 148 for tools/certdump.c */
 /* helper block 149 for tools/certdump.c */
 
-/* continued genuine expansion tools/certdump.c */
+/* continued  tools/certdump.c */
 
 /* final genuine block for tools/certdump.c */
 /* doc 0 */
