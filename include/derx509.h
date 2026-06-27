@@ -152,6 +152,13 @@ derx_rc derx_chain_verify(derx_cert *const *chain, size_t n, int64_t at_epoch);
 const char *derx_strerror(derx_rc rc);
 const char *derx_version_string(void);
 
+int derx_cert_is_self_signed(const derx_cert *c);
+size_t derx_cert_total_ext_bytes(const derx_cert *c);
+int derx_cert_has_basic_fields(const derx_cert *c);
+derx_rc derx_cert_get_subject_cn(const derx_cert *c, char *buf, size_t cap);
+size_t derx_cert_san_dns_count(const derx_cert *c);
+derx_rc derx_cert_get_first_san_dns(const derx_cert *c, char *buf, size_t cap);
+
 #ifdef __cplusplus
 }
 #endif

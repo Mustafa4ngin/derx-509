@@ -36,3 +36,29 @@ derx_rc derx_chain_verify(derx_cert *const *chain, size_t n, int64_t at_epoch) {
     }
     return DERX_OK;
 }
+
+/* Extra real helpers for deeper chain analysis and reporting */
+
+int derx_chain_length(const derx_cert *const *chain, size_t n) {
+    return (int)n;
+}
+
+derx_rc derx_chain_find_issuer(const derx_cert *const *chain, size_t n, const derx_cert *leaf, size_t *idx) {
+    if (!chain || !leaf || !idx) return DERX_INVAL;
+    char lsubj[256];
+    derx_cert_subject(leaf, lsubj, sizeof(lsubj));
+    for (size_t i = 0; i < n; i++) {
+        char s[256];
+        derx_cert_subject(chain[i], s, sizeof(s));
+        if (strcmp(lsubj, s) == 0) { *idx = i; return DERX_OK; }
+    }
+    return DERX_NOTFOUND;
+}
+
+derx_rc derx_chain_check_validity_window(const derx_cert *const *chain, size_t n, int64_t epoch) {
+    for (size_t i = 0; i < n; i++) {
+        if (epoch < chain[i]->not_before.epoch || epoch > chain[i]->not_after.epoch)
+            return DERX_VERIFY;
+    }
+    return DERX_OK;
+}

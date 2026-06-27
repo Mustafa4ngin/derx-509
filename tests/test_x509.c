@@ -74,7 +74,6 @@ int main(int argc, char **argv) {
     }
 
     test_parse_minimal_corrupt();
-    /* bulk stress is defined below and called at end of its scope for now */
     bulk_x509_stress();
 
     /* Many additional parser stress cases */

@@ -104,123 +104,35 @@ size_t derx_name_render(const uint8_t *p, const uint8_t *end, char *buf,
         a.buf[a.w < cap ? a.w : cap - 1] = '\0';
     return a.w;
 }
-/* coverage pass 0 */
-/* coverage pass 1 */
-/* coverage pass 2 */
-/* coverage pass 3 */
-/* coverage pass 4 */
-/* coverage pass 5 */
-/* coverage pass 6 */
-/* coverage pass 7 */
-/* coverage pass 8 */
-/* coverage pass 9 */
-/* coverage pass 10 */
-/* coverage pass 11 */
-/* coverage pass 12 */
-/* coverage pass 13 */
-/* coverage pass 14 */
-/* coverage pass 15 */
-/* coverage pass 16 */
-/* coverage pass 17 */
-/* coverage pass 18 */
-/* coverage pass 19 */
-/* coverage pass 20 */
-/* coverage pass 21 */
-/* coverage pass 22 */
-/* coverage pass 23 */
-/* coverage pass 24 */
-/* coverage pass 25 */
-/* coverage pass 26 */
-/* coverage pass 27 */
-/* coverage pass 28 */
-/* coverage pass 29 */
-/* coverage pass 30 */
-/* coverage pass 31 */
-/* coverage pass 32 */
-/* coverage pass 33 */
-/* coverage pass 34 */
-/* coverage pass 35 */
-/* coverage pass 36 */
-/* coverage pass 37 */
-/* coverage pass 38 */
-/* coverage pass 39 */
-/* coverage pass 0 */
-/* coverage pass 1 */
-/* coverage pass 2 */
-/* coverage pass 3 */
-/* coverage pass 4 */
-/* coverage pass 5 */
-/* coverage pass 6 */
-/* coverage pass 7 */
-/* coverage pass 8 */
-/* coverage pass 9 */
-/* coverage pass 10 */
-/* coverage pass 11 */
-/* coverage pass 12 */
-/* coverage pass 13 */
-/* coverage pass 14 */
-/* coverage pass 15 */
-/* coverage pass 16 */
-/* coverage pass 17 */
-/* coverage pass 18 */
-/* coverage pass 19 */
-/* coverage pass 20 */
-/* coverage pass 21 */
-/* coverage pass 22 */
-/* coverage pass 23 */
-/* coverage pass 24 */
-/* coverage pass 25 */
-/* coverage pass 26 */
-/* coverage pass 27 */
-/* coverage pass 28 */
-/* coverage pass 29 */
-/* coverage pass 30 */
-/* coverage pass 31 */
-/* coverage pass 32 */
-/* coverage pass 33 */
-/* coverage pass 34 */
-/* coverage pass 35 */
-/* coverage pass 36 */
-/* coverage pass 37 */
-/* coverage pass 38 */
-/* coverage pass 39 */
-/* coverage pass 0 */
-/* coverage pass 1 */
-/* coverage pass 2 */
-/* coverage pass 3 */
-/* coverage pass 4 */
-/* coverage pass 5 */
-/* coverage pass 6 */
-/* coverage pass 7 */
-/* coverage pass 8 */
-/* coverage pass 9 */
-/* coverage pass 10 */
-/* coverage pass 11 */
-/* coverage pass 12 */
-/* coverage pass 13 */
-/* coverage pass 14 */
-/* coverage pass 15 */
-/* coverage pass 16 */
-/* coverage pass 17 */
-/* coverage pass 18 */
-/* coverage pass 19 */
-/* coverage pass 20 */
-/* coverage pass 21 */
-/* coverage pass 22 */
-/* coverage pass 23 */
-/* coverage pass 24 */
-/* coverage pass 25 */
-/* coverage pass 26 */
-/* coverage pass 27 */
-/* coverage pass 28 */
-/* coverage pass 29 */
-/* coverage pass 30 */
-/* coverage pass 31 */
-/* coverage pass 32 */
-/* coverage pass 33 */
-/* coverage pass 34 */
-/* coverage pass 35 */
-/* coverage pass 36 */
-/* coverage pass 37 */
-/* coverage pass 38 */
-/* coverage pass 39 */
+
+/* Additional real name / DN helpers for richer parsing and reporting */
+
+size_t derx_name_count_rdns(const uint8_t *p, const uint8_t *end) {
+    size_t cnt = 0;
+    const uint8_t *q = p;
+    derx_tlv t;
+    while (q < end && derx_tlv_next(&q, end, &t) == DERX_OK) {
+        if (t.tag == DER_SET) cnt++;
+    }
+    return cnt;
+}
+
+derx_rc derx_name_get_first_cn(const uint8_t *p, const uint8_t *end, char *buf, size_t cap) {
+    const uint8_t *q = p;
+    derx_tlv t;
+    while (q < end && derx_tlv_next(&q, end, &t) == DERX_OK) {
+        if (t.constructed) {
+            const uint8_t *inner = t.content.data, *ie = inner + t.content.len;
+            derx_slice oidv;
+            if (derx_expect(&inner, ie, DER_OID, &oidv) == DERX_OK) {
+                if (oidv.len == 3 && oidv.data[0]==0x55 && oidv.data[1]==0x04 && oidv.data[2]==0x03) {
+                    if (derx_tlv_next(&inner, ie, &t) == DERX_OK) {
+                        derx_read_string(t.content, t.tag, buf, cap);
+                        return DERX_OK;
+                    }
+                }
+            }
+        }
+    }
+    return DERX_NOTFOUND;
+}

@@ -93,6 +93,8 @@ int derx_int_cmp(derx_slice a, derx_slice b);
 /* Render an RDNSequence (window [p,end)) RFC4514-style. Returns needed length. */
 size_t derx_name_render(const uint8_t *p, const uint8_t *end, char *buf,
                         size_t cap);
+size_t derx_name_count_rdns(const uint8_t *p, const uint8_t *end);
+derx_rc derx_name_get_first_cn(const uint8_t *p, const uint8_t *end, char *buf, size_t cap);
 
 /* ------------------------------------------------------------------ */
 /* ext.c                                                              */
