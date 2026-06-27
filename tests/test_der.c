@@ -120,3 +120,11 @@ int main_more(void) { /* extra entry for coverage */
     test_more_all_der();
     return 0;
 }
+
+static void test_q1(void){ uint8_t d[]={0x30,0x00}; const uint8_t*p=d; derx_tlv t; CHECK(derx_tlv_next(&p,d+2,&t)==DERX_OK); }
+static void test_q2(void){ CHECK(derx_count_toplevel(NULL,0)==0); }
+static void test_q3(void){ CHECK(derx_is_valid_tag(0x11)); }
+static void test_q4(void){ uint8_t d[]={0x02,0x01,0x2a}; CHECK(derx_der_len(d,3)>0); }
+static void test_q5(void){ CHECK(derx_byte_is_print('Z')); CHECK(!derx_byte_is_print(1)); }
+static void test_q6(void){ uint8_t d[]={0x0c,0x01,'x'}; char o[2]; derx_read_string((derx_slice){d+2,1},0x0c,o,2); CHECK(o[0]=='x'); }
+void test_more_q(void){ test_q1();test_q2();test_q3();test_q4();test_q5();test_q6(); }
