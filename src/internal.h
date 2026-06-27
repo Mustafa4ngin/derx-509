@@ -72,6 +72,11 @@ derx_rc derx_into(const uint8_t **p, const uint8_t *end, uint32_t tag,
 /* Typed readers over a value's content bytes. */
 derx_rc derx_read_bool(derx_slice content, bool *out);
 derx_rc derx_read_uint(derx_slice content, uint64_t *out);
+derx_rc derx_skip(const uint8_t **p, const uint8_t *end);
+derx_rc derx_read_integer_raw(derx_slice content, derx_slice *out);
+size_t derx_read_string(derx_slice content, uint32_t tag, char *buf, size_t cap);
+derx_rc derx_validate_tree(const uint8_t *p, const uint8_t *end, int depth);
+derx_rc derx_optional_context(const uint8_t **p, const uint8_t *end, uint32_t tag, derx_slice *out);
 
 /* ------------------------------------------------------------------ */
 /* oid.c / time.c / bignum.c / name.c                                 */

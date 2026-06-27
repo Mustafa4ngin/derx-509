@@ -1,5 +1,6 @@
 /* test_pem.c - PEM decoding tests */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "derx509.h"
 
@@ -11,23 +12,7 @@ int main(void) {
     if (rc == DERX_OK) free(der);
     printf("test_pem: basic PEM decode rc=%d\n", (int)rc);
     return 0;
-}/* additional high quality test vector and edge 0 */
-/* additional high quality test vector and edge 1 */
-/* additional high quality test vector and edge 2 */
-/* additional high quality test vector and edge 3 */
-/* additional high quality test vector and edge 4 */
-/* additional high quality test vector and edge 5 */
-/* additional high quality test vector and edge 6 */
-/* additional high quality test vector and edge 7 */
-/* additional high quality test vector and edge 8 */
-/* additional high quality test vector and edge 9 */
-/* additional high quality test vector and edge 10 */
-/* additional high quality test vector and edge 11 */
-/* additional high quality test vector and edge 12 */
-/* additional high quality test vector and edge 13 */
-/* additional high quality test vector and edge 14 */
-/* additional high quality test vector and edge 15 */
-/* additional high quality test vector and edge 16 */
+}
 /* additional high quality test vector and edge 17 */
 /* additional high quality test vector and edge 18 */
 /* additional high quality test vector and edge 19 */

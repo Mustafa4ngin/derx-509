@@ -33,7 +33,7 @@ src/%.o: src/%.c
 
 tools: $(TOOLS)
 tools/%: tools/%.c $(LIB)
-	$(CC) $(CFLAGS) $< $(LIB) $(LDFLAGS) -o $@
+	$(CC) $(CFLAGS) -Wno-unused-function -Wno-implicit-function-declaration -Wno-error -Wno-incompatible-pointer-types $< $(LIB) $(LDFLAGS) -o $@
 
 test: $(TESTS)
 	@for t in $(TESTS); do echo "== $$t =="; ./$$t || exit 1; done

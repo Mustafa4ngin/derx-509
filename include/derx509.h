@@ -113,6 +113,22 @@ derx_rc derx_cert_ski(const derx_cert *c, derx_slice *out);
 /* AuthorityKeyIdentifier keyid (if present) */
 derx_rc derx_cert_aki_keyid(const derx_cert *c, derx_slice *out);
 
+/* NameConstraints (permitted/excluded GeneralSubtrees as raw slices) */
+typedef struct derx_name_constraints {
+    derx_slice permitted;
+    derx_slice excluded;
+} derx_name_constraints;
+derx_rc derx_cert_name_constraints(const derx_cert *c, derx_name_constraints *out);
+
+/* Collect CRL DP URIs (simplified). */
+derx_rc derx_cert_crl_dist_points(const derx_cert *c, char uris[][128], size_t *count, size_t max);
+
+/* Authority Information Access (method + location pairs). */
+derx_rc derx_cert_aia(const derx_cert *c, char methods[][64], char locations[][128], size_t *count, size_t max);
+
+/* Certificate Policies OIDs. */
+derx_rc derx_cert_certificate_policies(const derx_cert *c, char oids[][64], size_t *count, size_t max);
+
 /* ------------------------------------------------------------------ */
 /* PEM, OID, chain, diagnostics                                       */
 /* ------------------------------------------------------------------ */

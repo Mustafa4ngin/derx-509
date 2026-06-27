@@ -45,6 +45,9 @@ static void test_parse_minimal_corrupt(void) {
     if (c) derx_cert_free(c);
 }
 
+/* forward decl for bulk defined below */
+static void bulk_x509_stress(void);
+
 int main(int argc, char **argv) {
     /* Use the openssl generated cert if available */
     const char *cert_path = "/tmp/test.der";
@@ -71,6 +74,7 @@ int main(int argc, char **argv) {
     }
 
     test_parse_minimal_corrupt();
+    /* bulk stress is defined below and called at end of its scope for now */
     bulk_x509_stress();
 
     /* Many additional parser stress cases */
