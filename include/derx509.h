@@ -179,6 +179,19 @@ size_t derx_cert_extension_count(const derx_cert *c);
 size_t derx_walk_elements(const uint8_t *p, const uint8_t *end, int depth, size_t *total);
 int derx_enough_bytes(const uint8_t *p, const uint8_t *end, size_t need);
 
+derx_rc derx_cert_check_validity(const derx_cert *c, int64_t now);
+size_t derx_cert_get_san_dns(const derx_cert *c, char dns[][128], size_t max);
+size_t derx_name_constraints_permitted_count(const derx_name_constraints *nc);
+int derx_has_critical_ext(const derx_cert *c, const char *oid);
+int derx_max_depth(const uint8_t *p, const uint8_t *end, int current);
+
+derx_rc derx_cert_get_summary(const derx_cert *c, char *subject, size_t subj_cap, char *issuer, size_t iss_cap, int *version, int *is_ca);
+void derx_list_all_extensions(const derx_cert *c);
+derx_rc derx_cert_get_interesting_fields(const derx_cert *c, int *version, int *is_self_signed, size_t *ext_bytes, size_t *san_count);
+
+
+
+
 #ifdef __cplusplus
 }
 #endif

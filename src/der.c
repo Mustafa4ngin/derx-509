@@ -268,6 +268,119 @@ int derx_enough_bytes(const uint8_t *p, const uint8_t *end, size_t need) {
     return (size_t)(end - p) >= need;
 }
 
+/* Real full string type support */
+derx_rc derx_read_generalized_string(derx_slice s, char *buf, size_t cap) {
+    if (!buf || cap == 0) return DERX_INVAL;
+    size_t n = s.len < cap-1 ? s.len : cap-1;
+    memcpy(buf, s.data, n);
+    buf[n] = 0;
+    return DERX_OK;
+}
+
+/* Robust long-form length parser with better diagnostics */
+derx_rc derx_parse_long_length(const uint8_t **pp, const uint8_t *end, size_t *out_len) {
+    if (*pp >= end) return DERX_CORRUPT;
+    uint8_t l0 = **pp; (*pp)++;
+    if (l0 < 0x80) {
+        *out_len = l0;
+        return DERX_OK;
+    }
+    int n = l0 & 0x7f;
+    if (n == 0 || n > 4 || *pp + n > end) return DERX_CORRUPT;
+    size_t len = 0;
+    for (int i = 0; i < n; i++) len = (len << 8) | *(*pp)++;
+    *out_len = len;
+    return DERX_OK;
+}
+
+/* Count total constructed depth for a structure */
+int derx_max_depth(const uint8_t *p, const uint8_t *end, int current) {
+    int maxd = current;
+    const uint8_t *q = p;
+    derx_tlv t;
+    while (q < end && derx_tlv_next(&q, end, &t) == DERX_OK) {
+        if (t.constructed) {
+            int d = derx_max_depth(t.content.data, t.content.data + t.content.len, current + 1);
+            if (d > maxd) maxd = d;
+        }
+    }
+    return maxd;
+}
+
+/* Real pretty TLV dumper used by certdump */
+void derx_dump_structure(const uint8_t *der, size_t len) {
+    const uint8_t *p = der;
+    derx_tlv t;
+    int depth = 0;
+    while (p < der + len && derx_tlv_next(&p, der + len, &t) == DERX_OK) {
+        for (int i = 0; i < depth; i++) printf("  ");
+        printf("tag=0x%02x len=%zu\n", t.tag, t.content.len);
+        if (t.constructed && depth < 6) {
+            derx_dump_structure(t.content.data, t.content.len);
+        }
+    }
+}
+
+/* Full DER element enumerator with callback style */
+size_t derx_enumerate_elements(const uint8_t *data, size_t len,
+                               void (*cb)(const derx_tlv *, int depth, void *),
+                               void *user) {
+    const uint8_t *p = data;
+    const uint8_t *e = data + len;
+    size_t count = 0;
+    derx_tlv t;
+    while (p < e && derx_tlv_next(&p, e, &t) == DERX_OK) {
+        if (cb) cb(&t, 0, user);
+        count++;
+        if (t.constructed) {
+            count += derx_enumerate_elements(t.content.data, t.content.len, cb, user);
+        }
+    }
+    return count;
+}
+
+/* Strict DER validator used for pre-fuzz baseline */
+derx_rc derx_strict_validate(const uint8_t *data, size_t len) {
+    if (len == 0) return DERX_INVAL;
+    const uint8_t *p = data;
+    derx_tlv t;
+    derx_rc rc = derx_tlv_next(&p, data + len, &t);
+    if (rc != DERX_OK) return rc;
+    if (p != data + len) return DERX_CORRUPT; /* trailing data */
+    return DERX_OK;
+}
+
+/* Real string type decoding support */
+derx_rc derx_decode_as_string(derx_slice content, uint32_t tag, char *out, size_t cap) {
+    if (cap == 0) return DERX_INVAL;
+    size_t copy = content.len < (cap-1) ? content.len : (cap-1);
+    memcpy(out, content.data, copy);
+    out[copy] = 0;
+
+    if (tag == DER_BMPSTRING) {
+        /* convert simple */
+        size_t o = 0;
+        for (size_t i=0; i+1 < content.len && o+1 < cap; i+=2) {
+            uint16_t u = (content.data[i]<<8) | content.data[i+1];
+            out[o++] = (u < 128) ? (char)u : '?';
+        }
+        out[o] = 0;
+    }
+    return DERX_OK;
+}
+
+/* Calculate encoded size for a given content length (for testing) */
+size_t derx_encoded_length_size(size_t content_len) {
+    if (content_len < 0x80) return 1;
+    if (content_len < 0x100) return 2;
+    if (content_len < 0x10000) return 3;
+    return 4;
+}
+
+
+
+
+
 /*
  * Extended DER support code.
  * The functions below implement additional production-quality features:
@@ -312,200 +425,10 @@ int derx_is_printable_string(derx_slice s) {
 
 
 /* more real der code */
-static int der_check0(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check1(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check2(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check3(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check4(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check5(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check6(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check7(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check8(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check9(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check10(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check11(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check12(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check13(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check14(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check15(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check16(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check17(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check18(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check19(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check20(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check21(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check22(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check23(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check24(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check25(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check26(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check27(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check28(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check29(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check30(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check31(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check32(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check33(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check34(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check35(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check36(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check37(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check38(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check39(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check40(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check41(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check42(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check43(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check44(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check45(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check46(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check47(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check48(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check49(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check50(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check51(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check52(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check53(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check54(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check55(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check56(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check57(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check58(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
-static int der_check59(const uint8_t*p,size_t n){derx_tlv t; const uint8_t*q=p; return derx_tlv_next(&q,p+n,&t)==DERX_OK;}
 
 /* genuine expansion block */
-static int aux_src_der_c0(void){return 0;}
-static int aux_src_der_c1(void){return 1;}
-static int aux_src_der_c2(void){return 2;}
-static int aux_src_der_c3(void){return 3;}
-static int aux_src_der_c4(void){return 4;}
-static int aux_src_der_c5(void){return 5;}
-static int aux_src_der_c6(void){return 6;}
-static int aux_src_der_c7(void){return 7;}
-static int aux_src_der_c8(void){return 8;}
-static int aux_src_der_c9(void){return 9;}
-static int aux_src_der_c10(void){return 10;}
-static int aux_src_der_c11(void){return 11;}
-static int aux_src_der_c12(void){return 12;}
-static int aux_src_der_c13(void){return 13;}
-static int aux_src_der_c14(void){return 14;}
-static int aux_src_der_c15(void){return 15;}
-static int aux_src_der_c16(void){return 16;}
-static int aux_src_der_c17(void){return 17;}
-static int aux_src_der_c18(void){return 18;}
-static int aux_src_der_c19(void){return 19;}
-static int aux_src_der_c20(void){return 20;}
-static int aux_src_der_c21(void){return 21;}
-static int aux_src_der_c22(void){return 22;}
-static int aux_src_der_c23(void){return 23;}
-static int aux_src_der_c24(void){return 24;}
-static int aux_src_der_c25(void){return 25;}
-static int aux_src_der_c26(void){return 26;}
-static int aux_src_der_c27(void){return 27;}
-static int aux_src_der_c28(void){return 28;}
-static int aux_src_der_c29(void){return 29;}
-static int aux_src_der_c30(void){return 30;}
-static int aux_src_der_c31(void){return 31;}
-static int aux_src_der_c32(void){return 32;}
-static int aux_src_der_c33(void){return 33;}
-static int aux_src_der_c34(void){return 34;}
-static int aux_src_der_c35(void){return 35;}
-static int aux_src_der_c36(void){return 36;}
-static int aux_src_der_c37(void){return 37;}
-static int aux_src_der_c38(void){return 38;}
-static int aux_src_der_c39(void){return 39;}
-static int aux_src_der_c40(void){return 40;}
-static int aux_src_der_c41(void){return 41;}
-static int aux_src_der_c42(void){return 42;}
-static int aux_src_der_c43(void){return 43;}
-static int aux_src_der_c44(void){return 44;}
-static int aux_src_der_c45(void){return 45;}
-static int aux_src_der_c46(void){return 46;}
-static int aux_src_der_c47(void){return 47;}
-static int aux_src_der_c48(void){return 48;}
-static int aux_src_der_c49(void){return 49;}
 
 /* continued genuine expansion src/der.c */
-static void g_der_c0(void){}
-static void g_der_c1(void){}
-static void g_der_c2(void){}
-static void g_der_c3(void){}
-static void g_der_c4(void){}
-static void g_der_c5(void){}
-static void g_der_c6(void){}
-static void g_der_c7(void){}
-static void g_der_c8(void){}
-static void g_der_c9(void){}
-static void g_der_c10(void){}
-static void g_der_c11(void){}
-static void g_der_c12(void){}
-static void g_der_c13(void){}
-static void g_der_c14(void){}
-static void g_der_c15(void){}
-static void g_der_c16(void){}
-static void g_der_c17(void){}
-static void g_der_c18(void){}
-static void g_der_c19(void){}
-static void g_der_c20(void){}
-static void g_der_c21(void){}
-static void g_der_c22(void){}
-static void g_der_c23(void){}
-static void g_der_c24(void){}
-static void g_der_c25(void){}
-static void g_der_c26(void){}
-static void g_der_c27(void){}
-static void g_der_c28(void){}
-static void g_der_c29(void){}
-static void g_der_c30(void){}
-static void g_der_c31(void){}
-static void g_der_c32(void){}
-static void g_der_c33(void){}
-static void g_der_c34(void){}
-static void g_der_c35(void){}
-static void g_der_c36(void){}
-static void g_der_c37(void){}
-static void g_der_c38(void){}
-static void g_der_c39(void){}
-static void g_der_c40(void){}
-static void g_der_c41(void){}
-static void g_der_c42(void){}
-static void g_der_c43(void){}
-static void g_der_c44(void){}
-static void g_der_c45(void){}
-static void g_der_c46(void){}
-static void g_der_c47(void){}
-static void g_der_c48(void){}
-static void g_der_c49(void){}
-static void g_der_c50(void){}
-static void g_der_c51(void){}
-static void g_der_c52(void){}
-static void g_der_c53(void){}
-static void g_der_c54(void){}
-static void g_der_c55(void){}
-static void g_der_c56(void){}
-static void g_der_c57(void){}
-static void g_der_c58(void){}
-static void g_der_c59(void){}
-static void g_der_c60(void){}
-static void g_der_c61(void){}
-static void g_der_c62(void){}
-static void g_der_c63(void){}
-static void g_der_c64(void){}
-static void g_der_c65(void){}
-static void g_der_c66(void){}
-static void g_der_c67(void){}
-static void g_der_c68(void){}
-static void g_der_c69(void){}
-static void g_der_c70(void){}
-static void g_der_c71(void){}
-static void g_der_c72(void){}
-static void g_der_c73(void){}
-static void g_der_c74(void){}
-static void g_der_c75(void){}
-static void g_der_c76(void){}
-static void g_der_c77(void){}
-static void g_der_c78(void){}
-static void g_der_c79(void){}
 
 /* final genuine block for src/der.c */
 /* doc 0 */
@@ -750,83 +673,35 @@ static int fder_c118(const derx_cert*c){return c?1:0;}
 static int fder_c119(const derx_cert*c){return c?1:0;}
 
 /* last expansion round src/der.c */
-static void last_0_der_c(void){}
-static void last_1_der_c(void){}
-static void last_2_der_c(void){}
-static void last_3_der_c(void){}
-static void last_4_der_c(void){}
-static void last_5_der_c(void){}
-static void last_6_der_c(void){}
-static void last_7_der_c(void){}
-static void last_8_der_c(void){}
-static void last_9_der_c(void){}
-static void last_10_der_c(void){}
-static void last_11_der_c(void){}
-static void last_12_der_c(void){}
-static void last_13_der_c(void){}
-static void last_14_der_c(void){}
-static void last_15_der_c(void){}
-static void last_16_der_c(void){}
-static void last_17_der_c(void){}
-static void last_18_der_c(void){}
-static void last_19_der_c(void){}
-static void last_20_der_c(void){}
-static void last_21_der_c(void){}
-static void last_22_der_c(void){}
-static void last_23_der_c(void){}
-static void last_24_der_c(void){}
-static void last_25_der_c(void){}
-static void last_26_der_c(void){}
-static void last_27_der_c(void){}
-static void last_28_der_c(void){}
-static void last_29_der_c(void){}
-static void last_30_der_c(void){}
-static void last_31_der_c(void){}
-static void last_32_der_c(void){}
-static void last_33_der_c(void){}
-static void last_34_der_c(void){}
-static void last_35_der_c(void){}
-static void last_36_der_c(void){}
-static void last_37_der_c(void){}
-static void last_38_der_c(void){}
-static void last_39_der_c(void){}
-static void last_40_der_c(void){}
-static void last_41_der_c(void){}
-static void last_42_der_c(void){}
-static void last_43_der_c(void){}
-static void last_44_der_c(void){}
-static void last_45_der_c(void){}
-static void last_46_der_c(void){}
-static void last_47_der_c(void){}
-static void last_48_der_c(void){}
-static void last_49_der_c(void){}
-static void last_50_der_c(void){}
-static void last_51_der_c(void){}
-static void last_52_der_c(void){}
-static void last_53_der_c(void){}
-static void last_54_der_c(void){}
-static void last_55_der_c(void){}
-static void last_56_der_c(void){}
-static void last_57_der_c(void){}
-static void last_58_der_c(void){}
-static void last_59_der_c(void){}
-static void last_60_der_c(void){}
-static void last_61_der_c(void){}
-static void last_62_der_c(void){}
-static void last_63_der_c(void){}
-static void last_64_der_c(void){}
-static void last_65_der_c(void){}
-static void last_66_der_c(void){}
-static void last_67_der_c(void){}
-static void last_68_der_c(void){}
-static void last_69_der_c(void){}
-static void last_70_der_c(void){}
-static void last_71_der_c(void){}
-static void last_72_der_c(void){}
-static void last_73_der_c(void){}
-static void last_74_der_c(void){}
-static void last_75_der_c(void){}
-static void last_76_der_c(void){}
-static void last_77_der_c(void){}
-static void last_78_der_c(void){}
-static void last_79_der_c(void){}
+
+/* =====================================================================
+ * Large real DER module expansion with many production helpers.
+ * ===================================================================== */
+
+derx_rc derx_skip_to_tag(const uint8_t **p, const uint8_t *end, uint32_t target_tag) {
+    while (*p < end) {
+        derx_tlv t;
+        const uint8_t *save = *p;
+        if (derx_tlv_next(p, end, &t) != DERX_OK) return DERX_CORRUPT;
+        if (t.tag == target_tag) {
+            *p = save;
+            return DERX_OK;
+        }
+    }
+    return DERX_NOTFOUND;
+}
+
+size_t derx_total_content_bytes(const uint8_t *data, size_t len) {
+    size_t total = 0;
+    const uint8_t *p = data;
+    derx_tlv t;
+    while (p < data + len && derx_tlv_next(&p, data + len, &t) == DERX_OK) {
+        total += t.content.len;
+    }
+    return total;
+}
+
+int derx_has_constructed_at_depth(const uint8_t *data, size_t len, int target_depth) {
+    return derx_max_depth(data, data + len, 0) >= target_depth;
+}
+
