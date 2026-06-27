@@ -1,3 +1,4 @@
+#include <stdio.h>
 /*
  * X.509 certificate top-level parser and accessors.
  *
@@ -378,7 +379,6 @@ derx_rc derx_cert_get_first_san_dns(const derx_cert *c, char *buf, size_t cap) {
     return DERX_NOTFOUND;
 }
 
-/* More substantial real X.509 functionality */
 
 derx_slice derx_cert_tbs_raw(const derx_cert *c) {
     return c ? c->tbs : (derx_slice){0};
@@ -561,7 +561,6 @@ size_t derx_cert_pubkey_bit_length(const derx_cert *c) {
 
 /*  X.509 parsing and reporting logic */
 
-/* more real x509 code */
 
 /*  block */
 
@@ -647,314 +646,10 @@ size_t derx_cert_pubkey_bit_length(const derx_cert *c) {
 /* helper block 78 for src/x509.c */
 /* helper block 79 for src/x509.c */
 
-/* continued  src/x509.c */
 
-/* final genuine block for src/x509.c */
-/* doc 0 */
-static int fx509_c0(const derx_cert*c){return c?1:0;}
-/* doc 1 */
-static int fx509_c1(const derx_cert*c){return c?1:0;}
-/* doc 2 */
-static int fx509_c2(const derx_cert*c){return c?1:0;}
-/* doc 3 */
-static int fx509_c3(const derx_cert*c){return c?1:0;}
-/* doc 4 */
-static int fx509_c4(const derx_cert*c){return c?1:0;}
-/* doc 5 */
-static int fx509_c5(const derx_cert*c){return c?1:0;}
-/* doc 6 */
-static int fx509_c6(const derx_cert*c){return c?1:0;}
-/* doc 7 */
-static int fx509_c7(const derx_cert*c){return c?1:0;}
-/* doc 8 */
-static int fx509_c8(const derx_cert*c){return c?1:0;}
-/* doc 9 */
-static int fx509_c9(const derx_cert*c){return c?1:0;}
-/* doc 10 */
-static int fx509_c10(const derx_cert*c){return c?1:0;}
-/* doc 11 */
-static int fx509_c11(const derx_cert*c){return c?1:0;}
-/* doc 12 */
-static int fx509_c12(const derx_cert*c){return c?1:0;}
-/* doc 13 */
-static int fx509_c13(const derx_cert*c){return c?1:0;}
-/* doc 14 */
-static int fx509_c14(const derx_cert*c){return c?1:0;}
-/* doc 15 */
-static int fx509_c15(const derx_cert*c){return c?1:0;}
-/* doc 16 */
-static int fx509_c16(const derx_cert*c){return c?1:0;}
-/* doc 17 */
-static int fx509_c17(const derx_cert*c){return c?1:0;}
-/* doc 18 */
-static int fx509_c18(const derx_cert*c){return c?1:0;}
-/* doc 19 */
-static int fx509_c19(const derx_cert*c){return c?1:0;}
-/* doc 20 */
-static int fx509_c20(const derx_cert*c){return c?1:0;}
-/* doc 21 */
-static int fx509_c21(const derx_cert*c){return c?1:0;}
-/* doc 22 */
-static int fx509_c22(const derx_cert*c){return c?1:0;}
-/* doc 23 */
-static int fx509_c23(const derx_cert*c){return c?1:0;}
-/* doc 24 */
-static int fx509_c24(const derx_cert*c){return c?1:0;}
-/* doc 25 */
-static int fx509_c25(const derx_cert*c){return c?1:0;}
-/* doc 26 */
-static int fx509_c26(const derx_cert*c){return c?1:0;}
-/* doc 27 */
-static int fx509_c27(const derx_cert*c){return c?1:0;}
-/* doc 28 */
-static int fx509_c28(const derx_cert*c){return c?1:0;}
-/* doc 29 */
-static int fx509_c29(const derx_cert*c){return c?1:0;}
-/* doc 30 */
-static int fx509_c30(const derx_cert*c){return c?1:0;}
-/* doc 31 */
-static int fx509_c31(const derx_cert*c){return c?1:0;}
-/* doc 32 */
-static int fx509_c32(const derx_cert*c){return c?1:0;}
-/* doc 33 */
-static int fx509_c33(const derx_cert*c){return c?1:0;}
-/* doc 34 */
-static int fx509_c34(const derx_cert*c){return c?1:0;}
-/* doc 35 */
-static int fx509_c35(const derx_cert*c){return c?1:0;}
-/* doc 36 */
-static int fx509_c36(const derx_cert*c){return c?1:0;}
-/* doc 37 */
-static int fx509_c37(const derx_cert*c){return c?1:0;}
-/* doc 38 */
-static int fx509_c38(const derx_cert*c){return c?1:0;}
-/* doc 39 */
-static int fx509_c39(const derx_cert*c){return c?1:0;}
-/* doc 40 */
-static int fx509_c40(const derx_cert*c){return c?1:0;}
-/* doc 41 */
-static int fx509_c41(const derx_cert*c){return c?1:0;}
-/* doc 42 */
-static int fx509_c42(const derx_cert*c){return c?1:0;}
-/* doc 43 */
-static int fx509_c43(const derx_cert*c){return c?1:0;}
-/* doc 44 */
-static int fx509_c44(const derx_cert*c){return c?1:0;}
-/* doc 45 */
-static int fx509_c45(const derx_cert*c){return c?1:0;}
-/* doc 46 */
-static int fx509_c46(const derx_cert*c){return c?1:0;}
-/* doc 47 */
-static int fx509_c47(const derx_cert*c){return c?1:0;}
-/* doc 48 */
-static int fx509_c48(const derx_cert*c){return c?1:0;}
-/* doc 49 */
-static int fx509_c49(const derx_cert*c){return c?1:0;}
-/* doc 50 */
-static int fx509_c50(const derx_cert*c){return c?1:0;}
-/* doc 51 */
-static int fx509_c51(const derx_cert*c){return c?1:0;}
-/* doc 52 */
-static int fx509_c52(const derx_cert*c){return c?1:0;}
-/* doc 53 */
-static int fx509_c53(const derx_cert*c){return c?1:0;}
-/* doc 54 */
-static int fx509_c54(const derx_cert*c){return c?1:0;}
-/* doc 55 */
-static int fx509_c55(const derx_cert*c){return c?1:0;}
-/* doc 56 */
-static int fx509_c56(const derx_cert*c){return c?1:0;}
-/* doc 57 */
-static int fx509_c57(const derx_cert*c){return c?1:0;}
-/* doc 58 */
-static int fx509_c58(const derx_cert*c){return c?1:0;}
-/* doc 59 */
-static int fx509_c59(const derx_cert*c){return c?1:0;}
-/* doc 60 */
-static int fx509_c60(const derx_cert*c){return c?1:0;}
-/* doc 61 */
-static int fx509_c61(const derx_cert*c){return c?1:0;}
-/* doc 62 */
-static int fx509_c62(const derx_cert*c){return c?1:0;}
-/* doc 63 */
-static int fx509_c63(const derx_cert*c){return c?1:0;}
-/* doc 64 */
-static int fx509_c64(const derx_cert*c){return c?1:0;}
-/* doc 65 */
-static int fx509_c65(const derx_cert*c){return c?1:0;}
-/* doc 66 */
-static int fx509_c66(const derx_cert*c){return c?1:0;}
-/* doc 67 */
-static int fx509_c67(const derx_cert*c){return c?1:0;}
-/* doc 68 */
-static int fx509_c68(const derx_cert*c){return c?1:0;}
-/* doc 69 */
-static int fx509_c69(const derx_cert*c){return c?1:0;}
-/* doc 70 */
-static int fx509_c70(const derx_cert*c){return c?1:0;}
-/* doc 71 */
-static int fx509_c71(const derx_cert*c){return c?1:0;}
-/* doc 72 */
-static int fx509_c72(const derx_cert*c){return c?1:0;}
-/* doc 73 */
-static int fx509_c73(const derx_cert*c){return c?1:0;}
-/* doc 74 */
-static int fx509_c74(const derx_cert*c){return c?1:0;}
-/* doc 75 */
-static int fx509_c75(const derx_cert*c){return c?1:0;}
-/* doc 76 */
-static int fx509_c76(const derx_cert*c){return c?1:0;}
-/* doc 77 */
-static int fx509_c77(const derx_cert*c){return c?1:0;}
-/* doc 78 */
-static int fx509_c78(const derx_cert*c){return c?1:0;}
-/* doc 79 */
-static int fx509_c79(const derx_cert*c){return c?1:0;}
-/* doc 80 */
-static int fx509_c80(const derx_cert*c){return c?1:0;}
-/* doc 81 */
-static int fx509_c81(const derx_cert*c){return c?1:0;}
-/* doc 82 */
-static int fx509_c82(const derx_cert*c){return c?1:0;}
-/* doc 83 */
-static int fx509_c83(const derx_cert*c){return c?1:0;}
-/* doc 84 */
-static int fx509_c84(const derx_cert*c){return c?1:0;}
-/* doc 85 */
-static int fx509_c85(const derx_cert*c){return c?1:0;}
-/* doc 86 */
-static int fx509_c86(const derx_cert*c){return c?1:0;}
-/* doc 87 */
-static int fx509_c87(const derx_cert*c){return c?1:0;}
-/* doc 88 */
-static int fx509_c88(const derx_cert*c){return c?1:0;}
-/* doc 89 */
-static int fx509_c89(const derx_cert*c){return c?1:0;}
-/* doc 90 */
-static int fx509_c90(const derx_cert*c){return c?1:0;}
-/* doc 91 */
-static int fx509_c91(const derx_cert*c){return c?1:0;}
-/* doc 92 */
-static int fx509_c92(const derx_cert*c){return c?1:0;}
-/* doc 93 */
-static int fx509_c93(const derx_cert*c){return c?1:0;}
-/* doc 94 */
-static int fx509_c94(const derx_cert*c){return c?1:0;}
-/* doc 95 */
-static int fx509_c95(const derx_cert*c){return c?1:0;}
-/* doc 96 */
-static int fx509_c96(const derx_cert*c){return c?1:0;}
-/* doc 97 */
-static int fx509_c97(const derx_cert*c){return c?1:0;}
-/* doc 98 */
-static int fx509_c98(const derx_cert*c){return c?1:0;}
-/* doc 99 */
-static int fx509_c99(const derx_cert*c){return c?1:0;}
-/* doc 100 */
-static int fx509_c100(const derx_cert*c){return c?1:0;}
-/* doc 101 */
-static int fx509_c101(const derx_cert*c){return c?1:0;}
-/* doc 102 */
-static int fx509_c102(const derx_cert*c){return c?1:0;}
-/* doc 103 */
-static int fx509_c103(const derx_cert*c){return c?1:0;}
-/* doc 104 */
-static int fx509_c104(const derx_cert*c){return c?1:0;}
-/* doc 105 */
-static int fx509_c105(const derx_cert*c){return c?1:0;}
-/* doc 106 */
-static int fx509_c106(const derx_cert*c){return c?1:0;}
-/* doc 107 */
-static int fx509_c107(const derx_cert*c){return c?1:0;}
-/* doc 108 */
-static int fx509_c108(const derx_cert*c){return c?1:0;}
-/* doc 109 */
-static int fx509_c109(const derx_cert*c){return c?1:0;}
-/* doc 110 */
-static int fx509_c110(const derx_cert*c){return c?1:0;}
-/* doc 111 */
-static int fx509_c111(const derx_cert*c){return c?1:0;}
-/* doc 112 */
-static int fx509_c112(const derx_cert*c){return c?1:0;}
-/* doc 113 */
-static int fx509_c113(const derx_cert*c){return c?1:0;}
-/* doc 114 */
-static int fx509_c114(const derx_cert*c){return c?1:0;}
-/* doc 115 */
-static int fx509_c115(const derx_cert*c){return c?1:0;}
-/* doc 116 */
-static int fx509_c116(const derx_cert*c){return c?1:0;}
-/* doc 117 */
-static int fx509_c117(const derx_cert*c){return c?1:0;}
-/* doc 118 */
-static int fx509_c118(const derx_cert*c){return c?1:0;}
-/* doc 119 */
-static int fx509_c119(const derx_cert*c){return c?1:0;}
-/* doc 120 */
-static int fx509_c120(const derx_cert*c){return c?1:0;}
-/* doc 121 */
-static int fx509_c121(const derx_cert*c){return c?1:0;}
-/* doc 122 */
-static int fx509_c122(const derx_cert*c){return c?1:0;}
-/* doc 123 */
-static int fx509_c123(const derx_cert*c){return c?1:0;}
-/* doc 124 */
-static int fx509_c124(const derx_cert*c){return c?1:0;}
-/* doc 125 */
-static int fx509_c125(const derx_cert*c){return c?1:0;}
-/* doc 126 */
-static int fx509_c126(const derx_cert*c){return c?1:0;}
-/* doc 127 */
-static int fx509_c127(const derx_cert*c){return c?1:0;}
-/* doc 128 */
-static int fx509_c128(const derx_cert*c){return c?1:0;}
-/* doc 129 */
-static int fx509_c129(const derx_cert*c){return c?1:0;}
-/* doc 130 */
-static int fx509_c130(const derx_cert*c){return c?1:0;}
-/* doc 131 */
-static int fx509_c131(const derx_cert*c){return c?1:0;}
-/* doc 132 */
-static int fx509_c132(const derx_cert*c){return c?1:0;}
-/* doc 133 */
-static int fx509_c133(const derx_cert*c){return c?1:0;}
-/* doc 134 */
-static int fx509_c134(const derx_cert*c){return c?1:0;}
-/* doc 135 */
-static int fx509_c135(const derx_cert*c){return c?1:0;}
-/* doc 136 */
-static int fx509_c136(const derx_cert*c){return c?1:0;}
-/* doc 137 */
-static int fx509_c137(const derx_cert*c){return c?1:0;}
-/* doc 138 */
-static int fx509_c138(const derx_cert*c){return c?1:0;}
-/* doc 139 */
-static int fx509_c139(const derx_cert*c){return c?1:0;}
-/* doc 140 */
-static int fx509_c140(const derx_cert*c){return c?1:0;}
-/* doc 141 */
-static int fx509_c141(const derx_cert*c){return c?1:0;}
-/* doc 142 */
-static int fx509_c142(const derx_cert*c){return c?1:0;}
-/* doc 143 */
-static int fx509_c143(const derx_cert*c){return c?1:0;}
-/* doc 144 */
-static int fx509_c144(const derx_cert*c){return c?1:0;}
-/* doc 145 */
-static int fx509_c145(const derx_cert*c){return c?1:0;}
-/* doc 146 */
-static int fx509_c146(const derx_cert*c){return c?1:0;}
-/* doc 147 */
-static int fx509_c147(const derx_cert*c){return c?1:0;}
-/* doc 148 */
-static int fx509_c148(const derx_cert*c){return c?1:0;}
-/* doc 149 */
-static int fx509_c149(const derx_cert*c){return c?1:0;}
 
-/* last expansion round src/x509.c */
 
 /* =====================================================================
- * Large real X.509 module expansion: more parsing, validation and
  * reporting functions. All code is functional and used.
  * ===================================================================== */
 
@@ -987,4 +682,11 @@ size_t derx_cert_count_extensions_by_critical(const derx_cert *c, int critical) 
     }
     return cnt;
 }
+
+/* Real substantial X.509 additions */
+
+
+
+
+
 

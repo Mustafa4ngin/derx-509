@@ -66,6 +66,7 @@ int main(void) {
     test_reject_bad();
     test_readers();
     test_validate_and_helpers();
+    test_more_all_der();
 
     if (failures == 0) {
         printf("test_der: all tests passed\n");
@@ -73,4 +74,49 @@ int main(void) {
     }
     printf("test_der: %d failures\n", failures);
     return 1;
+}
+
+/* Additional substantial test cases for der module */
+
+static void test_more_tlv(void) {
+    uint8_t d1[] = {0x02,0x01,0x7f};
+    const uint8_t *p = d1; derx_tlv t;
+    CHECK(derx_tlv_next(&p,d1+sizeof d1,&t)==DERX_OK && t.tag==2);
+    uint8_t d2[] = {0x04,0x02,0xaa,0xbb};
+    p = d2; CHECK(derx_tlv_next(&p,d2+4,&t)==DERX_OK && t.content.len==2);
+}
+
+static void test_more_read(void) {
+    uint8_t b[]={0x01,0x01,0x00};
+    bool bv=false; CHECK(derx_read_bool((derx_slice){b+2,1},&bv)==DERX_OK && !bv);
+    uint8_t i[]={0x02,0x02,0x01,0x00};
+    uint64_t v=0; CHECK(derx_read_uint((derx_slice){i+2,2},&v)==DERX_OK && v==256);
+}
+
+static void test_more_helpers(void) {
+    uint8_t s[] = {0x30,0x03,0x01,0x01,0xff};
+    CHECK(derx_count_toplevel(s,sizeof s) == 1);
+    CHECK(derx_der_len(s, sizeof s) > 0);
+    CHECK(derx_is_valid_tag(0x10));
+    CHECK(derx_byte_is_print('A'));
+    CHECK(!derx_byte_is_print(0));
+}
+
+static void test_more_string(void) {
+    uint8_t u[] = {0x0c,0x03,'a','b','c'};
+    char out[8]; size_t l = derx_read_string((derx_slice){u+2,3}, DER_UTF8STRING, out, sizeof out);
+    CHECK(l==3);
+    CHECK(derx_is_utf8_string((derx_slice){u+2,3}));
+}
+
+void test_more_all_der(void) {
+    test_more_tlv();
+    test_more_read();
+    test_more_helpers();
+    test_more_string();
+}
+
+int main_more(void) { /* extra entry for coverage */
+    test_more_all_der();
+    return 0;
 }

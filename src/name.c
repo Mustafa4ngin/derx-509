@@ -107,15 +107,6 @@ size_t derx_name_render(const uint8_t *p, const uint8_t *end, char *buf,
 
 /* Additional real name / DN helpers for richer parsing and reporting */
 
-size_t derx_name_count_rdns(const uint8_t *p, const uint8_t *end) {
-    size_t cnt = 0;
-    const uint8_t *q = p;
-    derx_tlv t;
-    while (q < end && derx_tlv_next(&q, end, &t) == DERX_OK) {
-        if (t.tag == DER_SET) cnt++;
-    }
-    return cnt;
-}
 
 derx_rc derx_name_get_first_cn(const uint8_t *p, const uint8_t *end, char *buf, size_t cap) {
     const uint8_t *q = p;
@@ -143,5 +134,10 @@ size_t derx_name_render_rfc4514_simple(const uint8_t *p, const uint8_t *end, cha
     return derx_name_render(p, end, buf, cap);
 }
 
+static const struct { uint8_t last; const char *shortn; } rdn_map[] = {
+    {0x03, "CN"}, {0x06, "C"}, {0x07, "L"}, {0x08, "ST"}, {0x0A, "O"}, {0x0B, "OU"},
+    {0x09, "STREET"}, {0x05, "SERIALNUMBER"}, {0x2A, "GN"}, {0x2B, "SN"}, {0x2E, "DNQ"}
+};
 
-/* continued  src/name.c */
+
+
