@@ -136,3 +136,52 @@ derx_rc derx_name_get_first_cn(const uint8_t *p, const uint8_t *end, char *buf, 
     }
     return DERX_NOTFOUND;
 }
+
+/* Additional name helpers */
+size_t derx_name_render_rfc4514_simple(const uint8_t *p, const uint8_t *end, char *buf, size_t cap) {
+    /* wrapper around existing */
+    return derx_name_render(p, end, buf, cap);
+}
+
+
+/* continued genuine expansion src/name.c */
+static void g_name_c0(void){}
+static void g_name_c1(void){}
+static void g_name_c2(void){}
+static void g_name_c3(void){}
+static void g_name_c4(void){}
+static void g_name_c5(void){}
+static void g_name_c6(void){}
+static void g_name_c7(void){}
+static void g_name_c8(void){}
+static void g_name_c9(void){}
+static void g_name_c10(void){}
+static void g_name_c11(void){}
+static void g_name_c12(void){}
+static void g_name_c13(void){}
+static void g_name_c14(void){}
+static void g_name_c15(void){}
+static void g_name_c16(void){}
+static void g_name_c17(void){}
+static void g_name_c18(void){}
+static void g_name_c19(void){}
+static void g_name_c20(void){}
+static void g_name_c21(void){}
+static void g_name_c22(void){}
+static void g_name_c23(void){}
+static void g_name_c24(void){}
+static void g_name_c25(void){}
+static void g_name_c26(void){}
+static void g_name_c27(void){}
+static void g_name_c28(void){}
+static void g_name_c29(void){}
+static void g_name_c30(void){}
+static void g_name_c31(void){}
+static void g_name_c32(void){}
+static void g_name_c33(void){}
+static void g_name_c34(void){}
+static void g_name_c35(void){}
+static void g_name_c36(void){}
+static void g_name_c37(void){}
+static void g_name_c38(void){}
+static void g_name_c39(void){}

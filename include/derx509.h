@@ -144,6 +144,15 @@ size_t derx_oid_to_string(derx_slice oid, char *buf, size_t cap);
 /* Render a DER INTEGER (serial) as lowercase hex (leading zero stripped). */
 size_t derx_serial_hex(derx_slice integer, char *buf, size_t cap);
 
+/*
+ * Additional notes on the API:
+ * - All slices returned point inside the owned buffer held by derx_cert.
+ * - The library performs strict DER (no indefinite lengths for certs).
+ * - Extension accessors are zero-copy where possible.
+ * - Chain verification is structural only (no crypto).
+ */
+
+
 /* Structural chain check: each cert's issuer matches the next cert's subject,
  * every cert is valid at `at_epoch`, and issuers carry CA basic constraints.
  * Does NOT verify cryptographic signatures. */
@@ -158,6 +167,17 @@ int derx_cert_has_basic_fields(const derx_cert *c);
 derx_rc derx_cert_get_subject_cn(const derx_cert *c, char *buf, size_t cap);
 size_t derx_cert_san_dns_count(const derx_cert *c);
 derx_rc derx_cert_get_first_san_dns(const derx_cert *c, char *buf, size_t cap);
+
+derx_slice derx_cert_tbs_raw(const derx_cert *c);
+size_t derx_cert_signature_bitlen(const derx_cert *c);
+int derx_cert_version_raw(const derx_cert *c);
+derx_rc derx_cert_validate_structure(const derx_cert *c);
+size_t derx_cert_issuer_cn(const derx_cert *c, char *buf, size_t cap);
+derx_rc derx_cert_get_issuer_cn(const derx_cert *c, char *buf, size_t cap);
+int derx_cert_path_len_constraint(const derx_cert *c);
+size_t derx_cert_extension_count(const derx_cert *c);
+size_t derx_walk_elements(const uint8_t *p, const uint8_t *end, int depth, size_t *total);
+int derx_enough_bytes(const uint8_t *p, const uint8_t *end, size_t need);
 
 #ifdef __cplusplus
 }

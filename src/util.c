@@ -18,9 +18,6 @@ const char *derx_strerror(derx_rc rc) {
     return "unknown error";
 }
 
-const char *derx_version_string(void) {
-    return "derx509 0.1.0";
-}
 
 void *derx_xmemdup(const void *p, size_t n) {
     void *q = malloc(n ? n : 1);
@@ -46,3 +43,12 @@ size_t derx_hex(const uint8_t *in, size_t n, char *buf, size_t cap) {
         buf[w < cap ? w : cap - 1] = '\0';
     return need;
 }
+
+const char *derx_version_string(void) {
+    return "derx509 0.1.0";
+}
+
+
+
+
+

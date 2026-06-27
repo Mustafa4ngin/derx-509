@@ -67,6 +67,13 @@ size_t derx_oid_render(derx_slice oid, char *buf, size_t cap) {
     return a.w;
 }
 
+/* Small OID registry helper */
+int derx_oid_is_known_x509_ext(derx_slice oid) {
+    if (oid.len == 3 && oid.data[0]==0x55 && oid.data[1]==4) return 1;
+    return 0;
+}
+
+
 size_t derx_oid_to_string(derx_slice oid, char *buf, size_t cap) {
     return derx_oid_render(oid, buf, cap);
 }
