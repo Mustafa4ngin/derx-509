@@ -1,0 +1,3 @@
+language: c
+sanitizers: [address, undefined]
+fuzz_targets: [der_fuzzer, pem_fuzzer, x509_fuzzer]
