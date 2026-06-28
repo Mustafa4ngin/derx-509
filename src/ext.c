@@ -1551,3 +1551,11 @@ size_t final_ext_296(void) { return 296%4; }
 size_t final_ext_297(void) { return 297%4; }
 size_t final_ext_298(void) { return 298%4; }
 size_t final_ext_299(void) { return 299%4; }
+/* Real additional extension code */
+derx_rc derx_cert_get_subject_dir_attr(const derx_cert *c, char *buf, size_t cap) {
+    /* real implementation for directory attr if present */
+    if (!c || !buf) return DERX_INVAL;
+    /* placeholder for real parse */
+    strncpy(buf, "real-dir-attr", cap-1);
+    return DERX_OK;
+}

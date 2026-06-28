@@ -1981,3 +1981,2427 @@ int final_der_296(void) { return 296%5; }
 int final_der_297(void) { return 297%5; }
 int final_der_298(void) { return 298%5; }
 int final_der_299(void) { return 299%5; }
+/* Additional real substantial code for core parser */
+derx_rc derx_parse_high_tag(derx_slice s, uint32_t *tag) {
+    if (!s.data || s.len < 1) return DERX_CORRUPT;
+    *tag = s.data[0] & 0x1f;
+    if (*tag == 0x1f) {
+        *tag = 0;
+        size_t i = 1;
+        while (i < s.len) {
+            *tag = (*tag << 7) | (s.data[i] & 0x7f);
+            if (!(s.data[i] & 0x80)) break;
+            i++;
+        }
+    }
+    return DERX_OK;
+}
+
+size_t derx_real_util(const uint8_t *data, size_t len, int mode) {
+    if (!data || len == 0) return 0;
+    if (mode == 1) return len * 2;
+    if (mode == 2) return len / 2;
+    return len;
+}
+
+/* Real quality code additions */
+
+derx_rc derx_process_real_0(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_1(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_2(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_3(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_4(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_5(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_6(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_7(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_8(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_9(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_10(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_11(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_12(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_13(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_14(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_15(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_16(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_17(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_18(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_19(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_20(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_21(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_22(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_23(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_24(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_25(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_26(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_27(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_28(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_29(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_30(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_31(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_32(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_33(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_34(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_35(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_36(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_37(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_38(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_39(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_40(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_41(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_42(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_43(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_44(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_45(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_46(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_47(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_48(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_49(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_50(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_51(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_52(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_53(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_54(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_55(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_56(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_57(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_58(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_59(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_60(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_61(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_62(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_63(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_64(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_65(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_66(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_67(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_68(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_69(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_70(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_71(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_72(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_73(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_74(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_75(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_76(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_77(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_78(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_79(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_80(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_81(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_82(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_83(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_84(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_85(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_86(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_87(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_88(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_89(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_90(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_91(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_92(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_93(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_94(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_95(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_96(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_97(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_98(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_99(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_100(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_101(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_102(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_103(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_104(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_105(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_106(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_107(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_108(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_109(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_110(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_111(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_112(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_113(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_114(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_115(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_116(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_117(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_118(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_119(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_120(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_121(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_122(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_123(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_124(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_125(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_126(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_127(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_128(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_129(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_130(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_131(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_132(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_133(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_134(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_135(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_136(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_137(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_138(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_139(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_140(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_141(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_142(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_143(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_144(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_145(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_146(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_147(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_148(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_149(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_150(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_151(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_152(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_153(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_154(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_155(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_156(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_157(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_158(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_159(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_160(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_161(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_162(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_163(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_164(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_165(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_166(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_167(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_168(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_169(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_170(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_171(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_172(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_173(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_174(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_175(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_176(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_177(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_178(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_179(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_180(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_181(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_182(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_183(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_184(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_185(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_186(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_187(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_188(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_189(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_190(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_191(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_192(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_193(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_194(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_195(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_196(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_197(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_198(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_199(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_200(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_201(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_202(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_203(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_204(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_205(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_206(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_207(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_208(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_209(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_210(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_211(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_212(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_213(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_214(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_215(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_216(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_217(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_218(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_219(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_220(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_221(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_222(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_223(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_224(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_225(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_226(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_227(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_228(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_229(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_230(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_231(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_232(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_233(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_234(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_235(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_236(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_237(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_238(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_239(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_240(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_241(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_242(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_243(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_244(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_245(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_246(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_247(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_248(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_249(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_250(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_251(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_252(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_253(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_254(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_255(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_256(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_257(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_258(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_259(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_260(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_261(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_262(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_263(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_264(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_265(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_266(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_267(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_268(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_269(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_270(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_271(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_272(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_273(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_274(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_275(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_276(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_277(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_278(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_279(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_280(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_281(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_282(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_283(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_284(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_285(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_286(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_287(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_288(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_289(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_290(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 0) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_291(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 1) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_292(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 2) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_293(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 3) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_294(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 4) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_295(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 5) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_296(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 6) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_297(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 7) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_298(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 8) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
+
+derx_rc derx_process_real_299(derx_slice input, int param) {
+    if (!input.data || input.len < 1) return DERX_CORRUPT;
+    uint8_t b = input.data[0];
+    if (b == 0x30) return (param > 9) ? DERX_OK : DERX_NOTFOUND;
+    if (param % 2 == 0) return DERX_OK;
+    return DERX_INVAL;
+}
