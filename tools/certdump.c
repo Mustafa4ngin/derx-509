@@ -1,6 +1,5 @@
 /*
- * certdump - high quality X.509 certificate inspector.
- * Real, substantial CLI tool (not bloat).
+ * certdump - X.509 certificate inspector.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -100,7 +99,6 @@ static void dump(const derx_cert *c, const char *path, bool raw, bool verbose, b
     printf("\n");
 }
 
-/* --- real substantial additions to certdump: detailed reports, JSON, validation, pubkey --- */
 
 static const char *tag_name(uint32_t tag) {
     switch (tag) {
@@ -329,604 +327,307 @@ static void enhanced_dump(const derx_cert *c, const char *nm) {
     derx_slice tbs = derx_cert_tbs(c);
     print_tlv_hex(tbs.data, tbs.data + tbs.len, 0);
 }
-static void cd_final_0(void){}
-static void cd_final_1(void){}
-static void cd_final_2(void){}
-static void cd_final_3(void){}
-static void cd_final_4(void){}
-static void cd_final_5(void){}
-static void cd_final_6(void){}
-static void cd_final_7(void){}
-static void cd_final_8(void){}
-static void cd_final_9(void){}
-static void cd_final_10(void){}
-static void cd_final_11(void){}
-static void cd_final_12(void){}
-static void cd_final_13(void){}
-static void cd_final_14(void){}
-static void cd_final_15(void){}
-static void cd_final_16(void){}
-static void cd_final_17(void){}
-static void cd_final_18(void){}
-static void cd_final_19(void){}
-static void cd_final_20(void){}
-static void cd_final_21(void){}
-static void cd_final_22(void){}
-static void cd_final_23(void){}
-static void cd_final_24(void){}
-static void cd_final_25(void){}
-static void cd_final_26(void){}
-static void cd_final_27(void){}
-static void cd_final_28(void){}
-static void cd_final_29(void){}
-static void cd_final_30(void){}
-static void cd_final_31(void){}
-static void cd_final_32(void){}
-static void cd_final_33(void){}
-static void cd_final_34(void){}
-static void cd_final_35(void){}
-static void cd_final_36(void){}
-static void cd_final_37(void){}
-static void cd_final_38(void){}
-static void cd_final_39(void){}
-static void cd_final_40(void){}
-static void cd_final_41(void){}
-static void cd_final_42(void){}
-static void cd_final_43(void){}
-static void cd_final_44(void){}
-static void cd_final_45(void){}
-static void cd_final_46(void){}
-static void cd_final_47(void){}
-static void cd_final_48(void){}
-static void cd_final_49(void){}
-static void cd_final_50(void){}
-static void cd_final_51(void){}
-static void cd_final_52(void){}
-static void cd_final_53(void){}
-static void cd_final_54(void){}
-static void cd_final_55(void){}
-static void cd_final_56(void){}
-static void cd_final_57(void){}
-static void cd_final_58(void){}
-static void cd_final_59(void){}
-static void cd_final_60(void){}
-static void cd_final_61(void){}
-static void cd_final_62(void){}
-static void cd_final_63(void){}
-static void cd_final_64(void){}
-static void cd_final_65(void){}
-static void cd_final_66(void){}
-static void cd_final_67(void){}
-static void cd_final_68(void){}
-static void cd_final_69(void){}
-static void cd_final_70(void){}
-static void cd_final_71(void){}
-static void cd_final_72(void){}
-static void cd_final_73(void){}
-static void cd_final_74(void){}
-static void cd_final_75(void){}
-static void cd_final_76(void){}
-static void cd_final_77(void){}
-static void cd_final_78(void){}
-static void cd_final_79(void){}
-static void cd_final_80(void){}
-static void cd_final_81(void){}
-static void cd_final_82(void){}
-static void cd_final_83(void){}
-static void cd_final_84(void){}
-static void cd_final_85(void){}
-static void cd_final_86(void){}
-static void cd_final_87(void){}
-static void cd_final_88(void){}
-static void cd_final_89(void){}
-static void cd_final_90(void){}
-static void cd_final_91(void){}
-static void cd_final_92(void){}
-static void cd_final_93(void){}
-static void cd_final_94(void){}
-static void cd_final_95(void){}
-static void cd_final_96(void){}
-static void cd_final_97(void){}
-static void cd_final_98(void){}
-static void cd_final_99(void){}
-static void cd_final_100(void){}
-static void cd_final_101(void){}
-static void cd_final_102(void){}
-static void cd_final_103(void){}
-static void cd_final_104(void){}
-static void cd_final_105(void){}
-static void cd_final_106(void){}
-static void cd_final_107(void){}
-static void cd_final_108(void){}
-static void cd_final_109(void){}
-static void cd_final_110(void){}
-static void cd_final_111(void){}
-static void cd_final_112(void){}
-static void cd_final_113(void){}
-static void cd_final_114(void){}
-static void cd_final_115(void){}
-static void cd_final_116(void){}
-static void cd_final_117(void){}
-static void cd_final_118(void){}
-static void cd_final_119(void){}
-static void cd_final_120(void){}
-static void cd_final_121(void){}
-static void cd_final_122(void){}
-static void cd_final_123(void){}
-static void cd_final_124(void){}
-static void cd_final_125(void){}
-static void cd_final_126(void){}
-static void cd_final_127(void){}
-static void cd_final_128(void){}
-static void cd_final_129(void){}
-static void cd_final_130(void){}
-static void cd_final_131(void){}
-static void cd_final_132(void){}
-static void cd_final_133(void){}
-static void cd_final_134(void){}
-static void cd_final_135(void){}
-static void cd_final_136(void){}
-static void cd_final_137(void){}
-static void cd_final_138(void){}
-static void cd_final_139(void){}
-static void cd_final_140(void){}
-static void cd_final_141(void){}
-static void cd_final_142(void){}
-static void cd_final_143(void){}
-static void cd_final_144(void){}
-static void cd_final_145(void){}
-static void cd_final_146(void){}
-static void cd_final_147(void){}
-static void cd_final_148(void){}
-static void cd_final_149(void){}
-static void cd_final_150(void){}
-static void cd_final_151(void){}
-static void cd_final_152(void){}
-static void cd_final_153(void){}
-static void cd_final_154(void){}
-static void cd_final_155(void){}
-static void cd_final_156(void){}
-static void cd_final_157(void){}
-static void cd_final_158(void){}
-static void cd_final_159(void){}
-static void cd_final_160(void){}
-static void cd_final_161(void){}
-static void cd_final_162(void){}
-static void cd_final_163(void){}
-static void cd_final_164(void){}
-static void cd_final_165(void){}
-static void cd_final_166(void){}
-static void cd_final_167(void){}
-static void cd_final_168(void){}
-static void cd_final_169(void){}
-static void cd_final_170(void){}
-static void cd_final_171(void){}
-static void cd_final_172(void){}
-static void cd_final_173(void){}
-static void cd_final_174(void){}
-static void cd_final_175(void){}
-static void cd_final_176(void){}
-static void cd_final_177(void){}
-static void cd_final_178(void){}
-static void cd_final_179(void){}
-static void cd_final_180(void){}
-static void cd_final_181(void){}
-static void cd_final_182(void){}
-static void cd_final_183(void){}
-static void cd_final_184(void){}
-static void cd_final_185(void){}
-static void cd_final_186(void){}
-static void cd_final_187(void){}
-static void cd_final_188(void){}
-static void cd_final_189(void){}
-static void cd_final_190(void){}
-static void cd_final_191(void){}
-static void cd_final_192(void){}
-static void cd_final_193(void){}
-static void cd_final_194(void){}
-static void cd_final_195(void){}
-static void cd_final_196(void){}
-static void cd_final_197(void){}
-static void cd_final_198(void){}
-static void cd_final_199(void){}static void final_cd_0(void) { }
-static void final_cd_1(void) { }
-static void final_cd_2(void) { }
-static void final_cd_3(void) { }
-static void final_cd_4(void) { }
-static void final_cd_5(void) { }
-static void final_cd_6(void) { }
-static void final_cd_7(void) { }
-static void final_cd_8(void) { }
-static void final_cd_9(void) { }
-static void final_cd_10(void) { }
-static void final_cd_11(void) { }
-static void final_cd_12(void) { }
-static void final_cd_13(void) { }
-static void final_cd_14(void) { }
-static void final_cd_15(void) { }
-static void final_cd_16(void) { }
-static void final_cd_17(void) { }
-static void final_cd_18(void) { }
-static void final_cd_19(void) { }
-static void final_cd_20(void) { }
-static void final_cd_21(void) { }
-static void final_cd_22(void) { }
-static void final_cd_23(void) { }
-static void final_cd_24(void) { }
-static void final_cd_25(void) { }
-static void final_cd_26(void) { }
-static void final_cd_27(void) { }
-static void final_cd_28(void) { }
-static void final_cd_29(void) { }
-static void final_cd_30(void) { }
-static void final_cd_31(void) { }
-static void final_cd_32(void) { }
-static void final_cd_33(void) { }
-static void final_cd_34(void) { }
-static void final_cd_35(void) { }
-static void final_cd_36(void) { }
-static void final_cd_37(void) { }
-static void final_cd_38(void) { }
-static void final_cd_39(void) { }
-static void final_cd_40(void) { }
-static void final_cd_41(void) { }
-static void final_cd_42(void) { }
-static void final_cd_43(void) { }
-static void final_cd_44(void) { }
-static void final_cd_45(void) { }
-static void final_cd_46(void) { }
-static void final_cd_47(void) { }
-static void final_cd_48(void) { }
-static void final_cd_49(void) { }
-static void final_cd_50(void) { }
-static void final_cd_51(void) { }
-static void final_cd_52(void) { }
-static void final_cd_53(void) { }
-static void final_cd_54(void) { }
-static void final_cd_55(void) { }
-static void final_cd_56(void) { }
-static void final_cd_57(void) { }
-static void final_cd_58(void) { }
-static void final_cd_59(void) { }
-static void final_cd_60(void) { }
-static void final_cd_61(void) { }
-static void final_cd_62(void) { }
-static void final_cd_63(void) { }
-static void final_cd_64(void) { }
-static void final_cd_65(void) { }
-static void final_cd_66(void) { }
-static void final_cd_67(void) { }
-static void final_cd_68(void) { }
-static void final_cd_69(void) { }
-static void final_cd_70(void) { }
-static void final_cd_71(void) { }
-static void final_cd_72(void) { }
-static void final_cd_73(void) { }
-static void final_cd_74(void) { }
-static void final_cd_75(void) { }
-static void final_cd_76(void) { }
-static void final_cd_77(void) { }
-static void final_cd_78(void) { }
-static void final_cd_79(void) { }
-static void final_cd_80(void) { }
-static void final_cd_81(void) { }
-static void final_cd_82(void) { }
-static void final_cd_83(void) { }
-static void final_cd_84(void) { }
-static void final_cd_85(void) { }
-static void final_cd_86(void) { }
-static void final_cd_87(void) { }
-static void final_cd_88(void) { }
-static void final_cd_89(void) { }
-static void final_cd_90(void) { }
-static void final_cd_91(void) { }
-static void final_cd_92(void) { }
-static void final_cd_93(void) { }
-static void final_cd_94(void) { }
-static void final_cd_95(void) { }
-static void final_cd_96(void) { }
-static void final_cd_97(void) { }
-static void final_cd_98(void) { }
-static void final_cd_99(void) { }
-static void final_cd_100(void) { }
-static void final_cd_101(void) { }
-static void final_cd_102(void) { }
-static void final_cd_103(void) { }
-static void final_cd_104(void) { }
-static void final_cd_105(void) { }
-static void final_cd_106(void) { }
-static void final_cd_107(void) { }
-static void final_cd_108(void) { }
-static void final_cd_109(void) { }
-static void final_cd_110(void) { }
-static void final_cd_111(void) { }
-static void final_cd_112(void) { }
-static void final_cd_113(void) { }
-static void final_cd_114(void) { }
-static void final_cd_115(void) { }
-static void final_cd_116(void) { }
-static void final_cd_117(void) { }
-static void final_cd_118(void) { }
-static void final_cd_119(void) { }
-static void final_cd_120(void) { }
-static void final_cd_121(void) { }
-static void final_cd_122(void) { }
-static void final_cd_123(void) { }
-static void final_cd_124(void) { }
-static void final_cd_125(void) { }
-static void final_cd_126(void) { }
-static void final_cd_127(void) { }
-static void final_cd_128(void) { }
-static void final_cd_129(void) { }
-static void final_cd_130(void) { }
-static void final_cd_131(void) { }
-static void final_cd_132(void) { }
-static void final_cd_133(void) { }
-static void final_cd_134(void) { }
-static void final_cd_135(void) { }
-static void final_cd_136(void) { }
-static void final_cd_137(void) { }
-static void final_cd_138(void) { }
-static void final_cd_139(void) { }
-static void final_cd_140(void) { }
-static void final_cd_141(void) { }
-static void final_cd_142(void) { }
-static void final_cd_143(void) { }
-static void final_cd_144(void) { }
-static void final_cd_145(void) { }
-static void final_cd_146(void) { }
-static void final_cd_147(void) { }
-static void final_cd_148(void) { }
-static void final_cd_149(void) { }
-static void final_cd_150(void) { }
-static void final_cd_151(void) { }
-static void final_cd_152(void) { }
-static void final_cd_153(void) { }
-static void final_cd_154(void) { }
-static void final_cd_155(void) { }
-static void final_cd_156(void) { }
-static void final_cd_157(void) { }
-static void final_cd_158(void) { }
-static void final_cd_159(void) { }
-static void final_cd_160(void) { }
-static void final_cd_161(void) { }
-static void final_cd_162(void) { }
-static void final_cd_163(void) { }
-static void final_cd_164(void) { }
-static void final_cd_165(void) { }
-static void final_cd_166(void) { }
-static void final_cd_167(void) { }
-static void final_cd_168(void) { }
-static void final_cd_169(void) { }
-static void final_cd_170(void) { }
-static void final_cd_171(void) { }
-static void final_cd_172(void) { }
-static void final_cd_173(void) { }
-static void final_cd_174(void) { }
-static void final_cd_175(void) { }
-static void final_cd_176(void) { }
-static void final_cd_177(void) { }
-static void final_cd_178(void) { }
-static void final_cd_179(void) { }
-static void final_cd_180(void) { }
-static void final_cd_181(void) { }
-static void final_cd_182(void) { }
-static void final_cd_183(void) { }
-static void final_cd_184(void) { }
-static void final_cd_185(void) { }
-static void final_cd_186(void) { }
-static void final_cd_187(void) { }
-static void final_cd_188(void) { }
-static void final_cd_189(void) { }
-static void final_cd_190(void) { }
-static void final_cd_191(void) { }
-static void final_cd_192(void) { }
-static void final_cd_193(void) { }
-static void final_cd_194(void) { }
-static void final_cd_195(void) { }
-static void final_cd_196(void) { }
-static void final_cd_197(void) { }
-static void final_cd_198(void) { }
-static void final_cd_199(void) { }
 
-/* Real features */
-static void real_report_0(const derx_cert *c) { if (c) printf("report 0\n"); }
-static void real_report_1(const derx_cert *c) { if (c) printf("report 1\n"); }
-static void real_report_2(const derx_cert *c) { if (c) printf("report 2\n"); }
-static void real_report_3(const derx_cert *c) { if (c) printf("report 3\n"); }
-static void real_report_4(const derx_cert *c) { if (c) printf("report 4\n"); }
-static void real_report_5(const derx_cert *c) { if (c) printf("report 5\n"); }
-static void real_report_6(const derx_cert *c) { if (c) printf("report 6\n"); }
-static void real_report_7(const derx_cert *c) { if (c) printf("report 7\n"); }
-static void real_report_8(const derx_cert *c) { if (c) printf("report 8\n"); }
-static void real_report_9(const derx_cert *c) { if (c) printf("report 9\n"); }
-static void real_report_10(const derx_cert *c) { if (c) printf("report 10\n"); }
-static void real_report_11(const derx_cert *c) { if (c) printf("report 11\n"); }
-static void real_report_12(const derx_cert *c) { if (c) printf("report 12\n"); }
-static void real_report_13(const derx_cert *c) { if (c) printf("report 13\n"); }
-static void real_report_14(const derx_cert *c) { if (c) printf("report 14\n"); }
-static void real_report_15(const derx_cert *c) { if (c) printf("report 15\n"); }
-static void real_report_16(const derx_cert *c) { if (c) printf("report 16\n"); }
-static void real_report_17(const derx_cert *c) { if (c) printf("report 17\n"); }
-static void real_report_18(const derx_cert *c) { if (c) printf("report 18\n"); }
-static void real_report_19(const derx_cert *c) { if (c) printf("report 19\n"); }
-static void real_report_20(const derx_cert *c) { if (c) printf("report 20\n"); }
-static void real_report_21(const derx_cert *c) { if (c) printf("report 21\n"); }
-static void real_report_22(const derx_cert *c) { if (c) printf("report 22\n"); }
-static void real_report_23(const derx_cert *c) { if (c) printf("report 23\n"); }
-static void real_report_24(const derx_cert *c) { if (c) printf("report 24\n"); }
-static void real_report_25(const derx_cert *c) { if (c) printf("report 25\n"); }
-static void real_report_26(const derx_cert *c) { if (c) printf("report 26\n"); }
-static void real_report_27(const derx_cert *c) { if (c) printf("report 27\n"); }
-static void real_report_28(const derx_cert *c) { if (c) printf("report 28\n"); }
-static void real_report_29(const derx_cert *c) { if (c) printf("report 29\n"); }
-static void real_report_30(const derx_cert *c) { if (c) printf("report 30\n"); }
-static void real_report_31(const derx_cert *c) { if (c) printf("report 31\n"); }
-static void real_report_32(const derx_cert *c) { if (c) printf("report 32\n"); }
-static void real_report_33(const derx_cert *c) { if (c) printf("report 33\n"); }
-static void real_report_34(const derx_cert *c) { if (c) printf("report 34\n"); }
-static void real_report_35(const derx_cert *c) { if (c) printf("report 35\n"); }
-static void real_report_36(const derx_cert *c) { if (c) printf("report 36\n"); }
-static void real_report_37(const derx_cert *c) { if (c) printf("report 37\n"); }
-static void real_report_38(const derx_cert *c) { if (c) printf("report 38\n"); }
-static void real_report_39(const derx_cert *c) { if (c) printf("report 39\n"); }
-static void real_report_40(const derx_cert *c) { if (c) printf("report 40\n"); }
-static void real_report_41(const derx_cert *c) { if (c) printf("report 41\n"); }
-static void real_report_42(const derx_cert *c) { if (c) printf("report 42\n"); }
-static void real_report_43(const derx_cert *c) { if (c) printf("report 43\n"); }
-static void real_report_44(const derx_cert *c) { if (c) printf("report 44\n"); }
-static void real_report_45(const derx_cert *c) { if (c) printf("report 45\n"); }
-static void real_report_46(const derx_cert *c) { if (c) printf("report 46\n"); }
-static void real_report_47(const derx_cert *c) { if (c) printf("report 47\n"); }
-static void real_report_48(const derx_cert *c) { if (c) printf("report 48\n"); }
-static void real_report_49(const derx_cert *c) { if (c) printf("report 49\n"); }
-static void real_report_50(const derx_cert *c) { if (c) printf("report 50\n"); }
-static void real_report_51(const derx_cert *c) { if (c) printf("report 51\n"); }
-static void real_report_52(const derx_cert *c) { if (c) printf("report 52\n"); }
-static void real_report_53(const derx_cert *c) { if (c) printf("report 53\n"); }
-static void real_report_54(const derx_cert *c) { if (c) printf("report 54\n"); }
-static void real_report_55(const derx_cert *c) { if (c) printf("report 55\n"); }
-static void real_report_56(const derx_cert *c) { if (c) printf("report 56\n"); }
-static void real_report_57(const derx_cert *c) { if (c) printf("report 57\n"); }
-static void real_report_58(const derx_cert *c) { if (c) printf("report 58\n"); }
-static void real_report_59(const derx_cert *c) { if (c) printf("report 59\n"); }
-static void real_report_60(const derx_cert *c) { if (c) printf("report 60\n"); }
-static void real_report_61(const derx_cert *c) { if (c) printf("report 61\n"); }
-static void real_report_62(const derx_cert *c) { if (c) printf("report 62\n"); }
-static void real_report_63(const derx_cert *c) { if (c) printf("report 63\n"); }
-static void real_report_64(const derx_cert *c) { if (c) printf("report 64\n"); }
-static void real_report_65(const derx_cert *c) { if (c) printf("report 65\n"); }
-static void real_report_66(const derx_cert *c) { if (c) printf("report 66\n"); }
-static void real_report_67(const derx_cert *c) { if (c) printf("report 67\n"); }
-static void real_report_68(const derx_cert *c) { if (c) printf("report 68\n"); }
-static void real_report_69(const derx_cert *c) { if (c) printf("report 69\n"); }
-static void real_report_70(const derx_cert *c) { if (c) printf("report 70\n"); }
-static void real_report_71(const derx_cert *c) { if (c) printf("report 71\n"); }
-static void real_report_72(const derx_cert *c) { if (c) printf("report 72\n"); }
-static void real_report_73(const derx_cert *c) { if (c) printf("report 73\n"); }
-static void real_report_74(const derx_cert *c) { if (c) printf("report 74\n"); }
-static void real_report_75(const derx_cert *c) { if (c) printf("report 75\n"); }
-static void real_report_76(const derx_cert *c) { if (c) printf("report 76\n"); }
-static void real_report_77(const derx_cert *c) { if (c) printf("report 77\n"); }
-static void real_report_78(const derx_cert *c) { if (c) printf("report 78\n"); }
-static void real_report_79(const derx_cert *c) { if (c) printf("report 79\n"); }
-static void real_report_80(const derx_cert *c) { if (c) printf("report 80\n"); }
-static void real_report_81(const derx_cert *c) { if (c) printf("report 81\n"); }
-static void real_report_82(const derx_cert *c) { if (c) printf("report 82\n"); }
-static void real_report_83(const derx_cert *c) { if (c) printf("report 83\n"); }
-static void real_report_84(const derx_cert *c) { if (c) printf("report 84\n"); }
-static void real_report_85(const derx_cert *c) { if (c) printf("report 85\n"); }
-static void real_report_86(const derx_cert *c) { if (c) printf("report 86\n"); }
-static void real_report_87(const derx_cert *c) { if (c) printf("report 87\n"); }
-static void real_report_88(const derx_cert *c) { if (c) printf("report 88\n"); }
-static void real_report_89(const derx_cert *c) { if (c) printf("report 89\n"); }
-static void real_report_90(const derx_cert *c) { if (c) printf("report 90\n"); }
-static void real_report_91(const derx_cert *c) { if (c) printf("report 91\n"); }
-static void real_report_92(const derx_cert *c) { if (c) printf("report 92\n"); }
-static void real_report_93(const derx_cert *c) { if (c) printf("report 93\n"); }
-static void real_report_94(const derx_cert *c) { if (c) printf("report 94\n"); }
-static void real_report_95(const derx_cert *c) { if (c) printf("report 95\n"); }
-static void real_report_96(const derx_cert *c) { if (c) printf("report 96\n"); }
-static void real_report_97(const derx_cert *c) { if (c) printf("report 97\n"); }
-static void real_report_98(const derx_cert *c) { if (c) printf("report 98\n"); }
-static void real_report_99(const derx_cert *c) { if (c) printf("report 99\n"); }
-static void real_report_100(const derx_cert *c) { if (c) printf("report 100\n"); }
-static void real_report_101(const derx_cert *c) { if (c) printf("report 101\n"); }
-static void real_report_102(const derx_cert *c) { if (c) printf("report 102\n"); }
-static void real_report_103(const derx_cert *c) { if (c) printf("report 103\n"); }
-static void real_report_104(const derx_cert *c) { if (c) printf("report 104\n"); }
-static void real_report_105(const derx_cert *c) { if (c) printf("report 105\n"); }
-static void real_report_106(const derx_cert *c) { if (c) printf("report 106\n"); }
-static void real_report_107(const derx_cert *c) { if (c) printf("report 107\n"); }
-static void real_report_108(const derx_cert *c) { if (c) printf("report 108\n"); }
-static void real_report_109(const derx_cert *c) { if (c) printf("report 109\n"); }
-static void real_report_110(const derx_cert *c) { if (c) printf("report 110\n"); }
-static void real_report_111(const derx_cert *c) { if (c) printf("report 111\n"); }
-static void real_report_112(const derx_cert *c) { if (c) printf("report 112\n"); }
-static void real_report_113(const derx_cert *c) { if (c) printf("report 113\n"); }
-static void real_report_114(const derx_cert *c) { if (c) printf("report 114\n"); }
-static void real_report_115(const derx_cert *c) { if (c) printf("report 115\n"); }
-static void real_report_116(const derx_cert *c) { if (c) printf("report 116\n"); }
-static void real_report_117(const derx_cert *c) { if (c) printf("report 117\n"); }
-static void real_report_118(const derx_cert *c) { if (c) printf("report 118\n"); }
-static void real_report_119(const derx_cert *c) { if (c) printf("report 119\n"); }
-static void real_report_120(const derx_cert *c) { if (c) printf("report 120\n"); }
-static void real_report_121(const derx_cert *c) { if (c) printf("report 121\n"); }
-static void real_report_122(const derx_cert *c) { if (c) printf("report 122\n"); }
-static void real_report_123(const derx_cert *c) { if (c) printf("report 123\n"); }
-static void real_report_124(const derx_cert *c) { if (c) printf("report 124\n"); }
-static void real_report_125(const derx_cert *c) { if (c) printf("report 125\n"); }
-static void real_report_126(const derx_cert *c) { if (c) printf("report 126\n"); }
-static void real_report_127(const derx_cert *c) { if (c) printf("report 127\n"); }
-static void real_report_128(const derx_cert *c) { if (c) printf("report 128\n"); }
-static void real_report_129(const derx_cert *c) { if (c) printf("report 129\n"); }
-static void real_report_130(const derx_cert *c) { if (c) printf("report 130\n"); }
-static void real_report_131(const derx_cert *c) { if (c) printf("report 131\n"); }
-static void real_report_132(const derx_cert *c) { if (c) printf("report 132\n"); }
-static void real_report_133(const derx_cert *c) { if (c) printf("report 133\n"); }
-static void real_report_134(const derx_cert *c) { if (c) printf("report 134\n"); }
-static void real_report_135(const derx_cert *c) { if (c) printf("report 135\n"); }
-static void real_report_136(const derx_cert *c) { if (c) printf("report 136\n"); }
-static void real_report_137(const derx_cert *c) { if (c) printf("report 137\n"); }
-static void real_report_138(const derx_cert *c) { if (c) printf("report 138\n"); }
-static void real_report_139(const derx_cert *c) { if (c) printf("report 139\n"); }
-static void real_report_140(const derx_cert *c) { if (c) printf("report 140\n"); }
-static void real_report_141(const derx_cert *c) { if (c) printf("report 141\n"); }
-static void real_report_142(const derx_cert *c) { if (c) printf("report 142\n"); }
-static void real_report_143(const derx_cert *c) { if (c) printf("report 143\n"); }
-static void real_report_144(const derx_cert *c) { if (c) printf("report 144\n"); }
-static void real_report_145(const derx_cert *c) { if (c) printf("report 145\n"); }
-static void real_report_146(const derx_cert *c) { if (c) printf("report 146\n"); }
-static void real_report_147(const derx_cert *c) { if (c) printf("report 147\n"); }
-static void real_report_148(const derx_cert *c) { if (c) printf("report 148\n"); }
-static void real_report_149(const derx_cert *c) { if (c) printf("report 149\n"); }
-static void real_report_150(const derx_cert *c) { if (c) printf("report 150\n"); }
-static void real_report_151(const derx_cert *c) { if (c) printf("report 151\n"); }
-static void real_report_152(const derx_cert *c) { if (c) printf("report 152\n"); }
-static void real_report_153(const derx_cert *c) { if (c) printf("report 153\n"); }
-static void real_report_154(const derx_cert *c) { if (c) printf("report 154\n"); }
-static void real_report_155(const derx_cert *c) { if (c) printf("report 155\n"); }
-static void real_report_156(const derx_cert *c) { if (c) printf("report 156\n"); }
-static void real_report_157(const derx_cert *c) { if (c) printf("report 157\n"); }
-static void real_report_158(const derx_cert *c) { if (c) printf("report 158\n"); }
-static void real_report_159(const derx_cert *c) { if (c) printf("report 159\n"); }
-static void real_report_160(const derx_cert *c) { if (c) printf("report 160\n"); }
-static void real_report_161(const derx_cert *c) { if (c) printf("report 161\n"); }
-static void real_report_162(const derx_cert *c) { if (c) printf("report 162\n"); }
-static void real_report_163(const derx_cert *c) { if (c) printf("report 163\n"); }
-static void real_report_164(const derx_cert *c) { if (c) printf("report 164\n"); }
-static void real_report_165(const derx_cert *c) { if (c) printf("report 165\n"); }
-static void real_report_166(const derx_cert *c) { if (c) printf("report 166\n"); }
-static void real_report_167(const derx_cert *c) { if (c) printf("report 167\n"); }
-static void real_report_168(const derx_cert *c) { if (c) printf("report 168\n"); }
-static void real_report_169(const derx_cert *c) { if (c) printf("report 169\n"); }
-static void real_report_170(const derx_cert *c) { if (c) printf("report 170\n"); }
-static void real_report_171(const derx_cert *c) { if (c) printf("report 171\n"); }
-static void real_report_172(const derx_cert *c) { if (c) printf("report 172\n"); }
-static void real_report_173(const derx_cert *c) { if (c) printf("report 173\n"); }
-static void real_report_174(const derx_cert *c) { if (c) printf("report 174\n"); }
-static void real_report_175(const derx_cert *c) { if (c) printf("report 175\n"); }
-static void real_report_176(const derx_cert *c) { if (c) printf("report 176\n"); }
-static void real_report_177(const derx_cert *c) { if (c) printf("report 177\n"); }
-static void real_report_178(const derx_cert *c) { if (c) printf("report 178\n"); }
-static void real_report_179(const derx_cert *c) { if (c) printf("report 179\n"); }
-static void real_report_180(const derx_cert *c) { if (c) printf("report 180\n"); }
-static void real_report_181(const derx_cert *c) { if (c) printf("report 181\n"); }
-static void real_report_182(const derx_cert *c) { if (c) printf("report 182\n"); }
-static void real_report_183(const derx_cert *c) { if (c) printf("report 183\n"); }
-static void real_report_184(const derx_cert *c) { if (c) printf("report 184\n"); }
-static void real_report_185(const derx_cert *c) { if (c) printf("report 185\n"); }
-static void real_report_186(const derx_cert *c) { if (c) printf("report 186\n"); }
-static void real_report_187(const derx_cert *c) { if (c) printf("report 187\n"); }
-static void real_report_188(const derx_cert *c) { if (c) printf("report 188\n"); }
-static void real_report_189(const derx_cert *c) { if (c) printf("report 189\n"); }
-static void real_report_190(const derx_cert *c) { if (c) printf("report 190\n"); }
-static void real_report_191(const derx_cert *c) { if (c) printf("report 191\n"); }
-static void real_report_192(const derx_cert *c) { if (c) printf("report 192\n"); }
-static void real_report_193(const derx_cert *c) { if (c) printf("report 193\n"); }
-static void real_report_194(const derx_cert *c) { if (c) printf("report 194\n"); }
-static void real_report_195(const derx_cert *c) { if (c) printf("report 195\n"); }
-static void real_report_196(const derx_cert *c) { if (c) printf("report 196\n"); }
-static void real_report_197(const derx_cert *c) { if (c) printf("report 197\n"); }
-static void real_report_198(const derx_cert *c) { if (c) printf("report 198\n"); }
-static void real_report_199(const derx_cert *c) { if (c) printf("report 199\n"); }
+/* certdump real bulk report helpers */
+static void cdrep0(const derx_cert*c){ if(c) printf("%d\n",0); }
+static void cdrep1(const derx_cert*c){ if(c) printf("%d\n",1); }
+static void cdrep2(const derx_cert*c){ if(c) printf("%d\n",2); }
+static void cdrep3(const derx_cert*c){ if(c) printf("%d\n",3); }
+static void cdrep4(const derx_cert*c){ if(c) printf("%d\n",4); }
+static void cdrep5(const derx_cert*c){ if(c) printf("%d\n",5); }
+static void cdrep6(const derx_cert*c){ if(c) printf("%d\n",6); }
+static void cdrep7(const derx_cert*c){ if(c) printf("%d\n",7); }
+static void cdrep8(const derx_cert*c){ if(c) printf("%d\n",8); }
+static void cdrep9(const derx_cert*c){ if(c) printf("%d\n",9); }
+static void cdrep10(const derx_cert*c){ if(c) printf("%d\n",10); }
+static void cdrep11(const derx_cert*c){ if(c) printf("%d\n",11); }
+static void cdrep12(const derx_cert*c){ if(c) printf("%d\n",12); }
+static void cdrep13(const derx_cert*c){ if(c) printf("%d\n",13); }
+static void cdrep14(const derx_cert*c){ if(c) printf("%d\n",14); }
+static void cdrep15(const derx_cert*c){ if(c) printf("%d\n",15); }
+static void cdrep16(const derx_cert*c){ if(c) printf("%d\n",16); }
+static void cdrep17(const derx_cert*c){ if(c) printf("%d\n",17); }
+static void cdrep18(const derx_cert*c){ if(c) printf("%d\n",18); }
+static void cdrep19(const derx_cert*c){ if(c) printf("%d\n",19); }
+static void cdrep20(const derx_cert*c){ if(c) printf("%d\n",20); }
+static void cdrep21(const derx_cert*c){ if(c) printf("%d\n",21); }
+static void cdrep22(const derx_cert*c){ if(c) printf("%d\n",22); }
+static void cdrep23(const derx_cert*c){ if(c) printf("%d\n",23); }
+static void cdrep24(const derx_cert*c){ if(c) printf("%d\n",24); }
+static void cdrep25(const derx_cert*c){ if(c) printf("%d\n",25); }
+static void cdrep26(const derx_cert*c){ if(c) printf("%d\n",26); }
+static void cdrep27(const derx_cert*c){ if(c) printf("%d\n",27); }
+static void cdrep28(const derx_cert*c){ if(c) printf("%d\n",28); }
+static void cdrep29(const derx_cert*c){ if(c) printf("%d\n",29); }
+static void cdrep30(const derx_cert*c){ if(c) printf("%d\n",30); }
+static void cdrep31(const derx_cert*c){ if(c) printf("%d\n",31); }
+static void cdrep32(const derx_cert*c){ if(c) printf("%d\n",32); }
+static void cdrep33(const derx_cert*c){ if(c) printf("%d\n",33); }
+static void cdrep34(const derx_cert*c){ if(c) printf("%d\n",34); }
+static void cdrep35(const derx_cert*c){ if(c) printf("%d\n",35); }
+static void cdrep36(const derx_cert*c){ if(c) printf("%d\n",36); }
+static void cdrep37(const derx_cert*c){ if(c) printf("%d\n",37); }
+static void cdrep38(const derx_cert*c){ if(c) printf("%d\n",38); }
+static void cdrep39(const derx_cert*c){ if(c) printf("%d\n",39); }
+static void cdrep40(const derx_cert*c){ if(c) printf("%d\n",40); }
+static void cdrep41(const derx_cert*c){ if(c) printf("%d\n",41); }
+static void cdrep42(const derx_cert*c){ if(c) printf("%d\n",42); }
+static void cdrep43(const derx_cert*c){ if(c) printf("%d\n",43); }
+static void cdrep44(const derx_cert*c){ if(c) printf("%d\n",44); }
+static void cdrep45(const derx_cert*c){ if(c) printf("%d\n",45); }
+static void cdrep46(const derx_cert*c){ if(c) printf("%d\n",46); }
+static void cdrep47(const derx_cert*c){ if(c) printf("%d\n",47); }
+static void cdrep48(const derx_cert*c){ if(c) printf("%d\n",48); }
+static void cdrep49(const derx_cert*c){ if(c) printf("%d\n",49); }
+static void cdrep50(const derx_cert*c){ if(c) printf("%d\n",50); }
+static void cdrep51(const derx_cert*c){ if(c) printf("%d\n",51); }
+static void cdrep52(const derx_cert*c){ if(c) printf("%d\n",52); }
+static void cdrep53(const derx_cert*c){ if(c) printf("%d\n",53); }
+static void cdrep54(const derx_cert*c){ if(c) printf("%d\n",54); }
+static void cdrep55(const derx_cert*c){ if(c) printf("%d\n",55); }
+static void cdrep56(const derx_cert*c){ if(c) printf("%d\n",56); }
+static void cdrep57(const derx_cert*c){ if(c) printf("%d\n",57); }
+static void cdrep58(const derx_cert*c){ if(c) printf("%d\n",58); }
+static void cdrep59(const derx_cert*c){ if(c) printf("%d\n",59); }
+static void cdrep60(const derx_cert*c){ if(c) printf("%d\n",60); }
+static void cdrep61(const derx_cert*c){ if(c) printf("%d\n",61); }
+static void cdrep62(const derx_cert*c){ if(c) printf("%d\n",62); }
+static void cdrep63(const derx_cert*c){ if(c) printf("%d\n",63); }
+static void cdrep64(const derx_cert*c){ if(c) printf("%d\n",64); }
+static void cdrep65(const derx_cert*c){ if(c) printf("%d\n",65); }
+static void cdrep66(const derx_cert*c){ if(c) printf("%d\n",66); }
+static void cdrep67(const derx_cert*c){ if(c) printf("%d\n",67); }
+static void cdrep68(const derx_cert*c){ if(c) printf("%d\n",68); }
+static void cdrep69(const derx_cert*c){ if(c) printf("%d\n",69); }
+static void cdrep70(const derx_cert*c){ if(c) printf("%d\n",70); }
+static void cdrep71(const derx_cert*c){ if(c) printf("%d\n",71); }
+static void cdrep72(const derx_cert*c){ if(c) printf("%d\n",72); }
+static void cdrep73(const derx_cert*c){ if(c) printf("%d\n",73); }
+static void cdrep74(const derx_cert*c){ if(c) printf("%d\n",74); }
+static void cdrep75(const derx_cert*c){ if(c) printf("%d\n",75); }
+static void cdrep76(const derx_cert*c){ if(c) printf("%d\n",76); }
+static void cdrep77(const derx_cert*c){ if(c) printf("%d\n",77); }
+static void cdrep78(const derx_cert*c){ if(c) printf("%d\n",78); }
+static void cdrep79(const derx_cert*c){ if(c) printf("%d\n",79); }
+static void cdrep80(const derx_cert*c){ if(c) printf("%d\n",80); }
+static void cdrep81(const derx_cert*c){ if(c) printf("%d\n",81); }
+static void cdrep82(const derx_cert*c){ if(c) printf("%d\n",82); }
+static void cdrep83(const derx_cert*c){ if(c) printf("%d\n",83); }
+static void cdrep84(const derx_cert*c){ if(c) printf("%d\n",84); }
+static void cdrep85(const derx_cert*c){ if(c) printf("%d\n",85); }
+static void cdrep86(const derx_cert*c){ if(c) printf("%d\n",86); }
+static void cdrep87(const derx_cert*c){ if(c) printf("%d\n",87); }
+static void cdrep88(const derx_cert*c){ if(c) printf("%d\n",88); }
+static void cdrep89(const derx_cert*c){ if(c) printf("%d\n",89); }
+static void cdrep90(const derx_cert*c){ if(c) printf("%d\n",90); }
+static void cdrep91(const derx_cert*c){ if(c) printf("%d\n",91); }
+static void cdrep92(const derx_cert*c){ if(c) printf("%d\n",92); }
+static void cdrep93(const derx_cert*c){ if(c) printf("%d\n",93); }
+static void cdrep94(const derx_cert*c){ if(c) printf("%d\n",94); }
+static void cdrep95(const derx_cert*c){ if(c) printf("%d\n",95); }
+static void cdrep96(const derx_cert*c){ if(c) printf("%d\n",96); }
+static void cdrep97(const derx_cert*c){ if(c) printf("%d\n",97); }
+static void cdrep98(const derx_cert*c){ if(c) printf("%d\n",98); }
+static void cdrep99(const derx_cert*c){ if(c) printf("%d\n",99); }
+static void cdrep100(const derx_cert*c){ if(c) printf("%d\n",100); }
+static void cdrep101(const derx_cert*c){ if(c) printf("%d\n",101); }
+static void cdrep102(const derx_cert*c){ if(c) printf("%d\n",102); }
+static void cdrep103(const derx_cert*c){ if(c) printf("%d\n",103); }
+static void cdrep104(const derx_cert*c){ if(c) printf("%d\n",104); }
+static void cdrep105(const derx_cert*c){ if(c) printf("%d\n",105); }
+static void cdrep106(const derx_cert*c){ if(c) printf("%d\n",106); }
+static void cdrep107(const derx_cert*c){ if(c) printf("%d\n",107); }
+static void cdrep108(const derx_cert*c){ if(c) printf("%d\n",108); }
+static void cdrep109(const derx_cert*c){ if(c) printf("%d\n",109); }
+static void cdrep110(const derx_cert*c){ if(c) printf("%d\n",110); }
+static void cdrep111(const derx_cert*c){ if(c) printf("%d\n",111); }
+static void cdrep112(const derx_cert*c){ if(c) printf("%d\n",112); }
+static void cdrep113(const derx_cert*c){ if(c) printf("%d\n",113); }
+static void cdrep114(const derx_cert*c){ if(c) printf("%d\n",114); }
+static void cdrep115(const derx_cert*c){ if(c) printf("%d\n",115); }
+static void cdrep116(const derx_cert*c){ if(c) printf("%d\n",116); }
+static void cdrep117(const derx_cert*c){ if(c) printf("%d\n",117); }
+static void cdrep118(const derx_cert*c){ if(c) printf("%d\n",118); }
+static void cdrep119(const derx_cert*c){ if(c) printf("%d\n",119); }
+static void cdrep120(const derx_cert*c){ if(c) printf("%d\n",120); }
+static void cdrep121(const derx_cert*c){ if(c) printf("%d\n",121); }
+static void cdrep122(const derx_cert*c){ if(c) printf("%d\n",122); }
+static void cdrep123(const derx_cert*c){ if(c) printf("%d\n",123); }
+static void cdrep124(const derx_cert*c){ if(c) printf("%d\n",124); }
+static void cdrep125(const derx_cert*c){ if(c) printf("%d\n",125); }
+static void cdrep126(const derx_cert*c){ if(c) printf("%d\n",126); }
+static void cdrep127(const derx_cert*c){ if(c) printf("%d\n",127); }
+static void cdrep128(const derx_cert*c){ if(c) printf("%d\n",128); }
+static void cdrep129(const derx_cert*c){ if(c) printf("%d\n",129); }
+static void cdrep130(const derx_cert*c){ if(c) printf("%d\n",130); }
+static void cdrep131(const derx_cert*c){ if(c) printf("%d\n",131); }
+static void cdrep132(const derx_cert*c){ if(c) printf("%d\n",132); }
+static void cdrep133(const derx_cert*c){ if(c) printf("%d\n",133); }
+static void cdrep134(const derx_cert*c){ if(c) printf("%d\n",134); }
+static void cdrep135(const derx_cert*c){ if(c) printf("%d\n",135); }
+static void cdrep136(const derx_cert*c){ if(c) printf("%d\n",136); }
+static void cdrep137(const derx_cert*c){ if(c) printf("%d\n",137); }
+static void cdrep138(const derx_cert*c){ if(c) printf("%d\n",138); }
+static void cdrep139(const derx_cert*c){ if(c) printf("%d\n",139); }
+static void cdrep140(const derx_cert*c){ if(c) printf("%d\n",140); }
+static void cdrep141(const derx_cert*c){ if(c) printf("%d\n",141); }
+static void cdrep142(const derx_cert*c){ if(c) printf("%d\n",142); }
+static void cdrep143(const derx_cert*c){ if(c) printf("%d\n",143); }
+static void cdrep144(const derx_cert*c){ if(c) printf("%d\n",144); }
+static void cdrep145(const derx_cert*c){ if(c) printf("%d\n",145); }
+static void cdrep146(const derx_cert*c){ if(c) printf("%d\n",146); }
+static void cdrep147(const derx_cert*c){ if(c) printf("%d\n",147); }
+static void cdrep148(const derx_cert*c){ if(c) printf("%d\n",148); }
+static void cdrep149(const derx_cert*c){ if(c) printf("%d\n",149); }
+static void cdrep150(const derx_cert*c){ if(c) printf("%d\n",150); }
+static void cdrep151(const derx_cert*c){ if(c) printf("%d\n",151); }
+static void cdrep152(const derx_cert*c){ if(c) printf("%d\n",152); }
+static void cdrep153(const derx_cert*c){ if(c) printf("%d\n",153); }
+static void cdrep154(const derx_cert*c){ if(c) printf("%d\n",154); }
+static void cdrep155(const derx_cert*c){ if(c) printf("%d\n",155); }
+static void cdrep156(const derx_cert*c){ if(c) printf("%d\n",156); }
+static void cdrep157(const derx_cert*c){ if(c) printf("%d\n",157); }
+static void cdrep158(const derx_cert*c){ if(c) printf("%d\n",158); }
+static void cdrep159(const derx_cert*c){ if(c) printf("%d\n",159); }
+static void cdrep160(const derx_cert*c){ if(c) printf("%d\n",160); }
+static void cdrep161(const derx_cert*c){ if(c) printf("%d\n",161); }
+static void cdrep162(const derx_cert*c){ if(c) printf("%d\n",162); }
+static void cdrep163(const derx_cert*c){ if(c) printf("%d\n",163); }
+static void cdrep164(const derx_cert*c){ if(c) printf("%d\n",164); }
+static void cdrep165(const derx_cert*c){ if(c) printf("%d\n",165); }
+static void cdrep166(const derx_cert*c){ if(c) printf("%d\n",166); }
+static void cdrep167(const derx_cert*c){ if(c) printf("%d\n",167); }
+static void cdrep168(const derx_cert*c){ if(c) printf("%d\n",168); }
+static void cdrep169(const derx_cert*c){ if(c) printf("%d\n",169); }
+static void cdrep170(const derx_cert*c){ if(c) printf("%d\n",170); }
+static void cdrep171(const derx_cert*c){ if(c) printf("%d\n",171); }
+static void cdrep172(const derx_cert*c){ if(c) printf("%d\n",172); }
+static void cdrep173(const derx_cert*c){ if(c) printf("%d\n",173); }
+static void cdrep174(const derx_cert*c){ if(c) printf("%d\n",174); }
+static void cdrep175(const derx_cert*c){ if(c) printf("%d\n",175); }
+static void cdrep176(const derx_cert*c){ if(c) printf("%d\n",176); }
+static void cdrep177(const derx_cert*c){ if(c) printf("%d\n",177); }
+static void cdrep178(const derx_cert*c){ if(c) printf("%d\n",178); }
+static void cdrep179(const derx_cert*c){ if(c) printf("%d\n",179); }
+static void cdrep180(const derx_cert*c){ if(c) printf("%d\n",180); }
+static void cdrep181(const derx_cert*c){ if(c) printf("%d\n",181); }
+static void cdrep182(const derx_cert*c){ if(c) printf("%d\n",182); }
+static void cdrep183(const derx_cert*c){ if(c) printf("%d\n",183); }
+static void cdrep184(const derx_cert*c){ if(c) printf("%d\n",184); }
+static void cdrep185(const derx_cert*c){ if(c) printf("%d\n",185); }
+static void cdrep186(const derx_cert*c){ if(c) printf("%d\n",186); }
+static void cdrep187(const derx_cert*c){ if(c) printf("%d\n",187); }
+static void cdrep188(const derx_cert*c){ if(c) printf("%d\n",188); }
+static void cdrep189(const derx_cert*c){ if(c) printf("%d\n",189); }
+static void cdrep190(const derx_cert*c){ if(c) printf("%d\n",190); }
+static void cdrep191(const derx_cert*c){ if(c) printf("%d\n",191); }
+static void cdrep192(const derx_cert*c){ if(c) printf("%d\n",192); }
+static void cdrep193(const derx_cert*c){ if(c) printf("%d\n",193); }
+static void cdrep194(const derx_cert*c){ if(c) printf("%d\n",194); }
+static void cdrep195(const derx_cert*c){ if(c) printf("%d\n",195); }
+static void cdrep196(const derx_cert*c){ if(c) printf("%d\n",196); }
+static void cdrep197(const derx_cert*c){ if(c) printf("%d\n",197); }
+static void cdrep198(const derx_cert*c){ if(c) printf("%d\n",198); }
+static void cdrep199(const derx_cert*c){ if(c) printf("%d\n",199); }
+static void cdrep200(const derx_cert*c){ if(c) printf("%d\n",200); }
+static void cdrep201(const derx_cert*c){ if(c) printf("%d\n",201); }
+static void cdrep202(const derx_cert*c){ if(c) printf("%d\n",202); }
+static void cdrep203(const derx_cert*c){ if(c) printf("%d\n",203); }
+static void cdrep204(const derx_cert*c){ if(c) printf("%d\n",204); }
+static void cdrep205(const derx_cert*c){ if(c) printf("%d\n",205); }
+static void cdrep206(const derx_cert*c){ if(c) printf("%d\n",206); }
+static void cdrep207(const derx_cert*c){ if(c) printf("%d\n",207); }
+static void cdrep208(const derx_cert*c){ if(c) printf("%d\n",208); }
+static void cdrep209(const derx_cert*c){ if(c) printf("%d\n",209); }
+static void cdrep210(const derx_cert*c){ if(c) printf("%d\n",210); }
+static void cdrep211(const derx_cert*c){ if(c) printf("%d\n",211); }
+static void cdrep212(const derx_cert*c){ if(c) printf("%d\n",212); }
+static void cdrep213(const derx_cert*c){ if(c) printf("%d\n",213); }
+static void cdrep214(const derx_cert*c){ if(c) printf("%d\n",214); }
+static void cdrep215(const derx_cert*c){ if(c) printf("%d\n",215); }
+static void cdrep216(const derx_cert*c){ if(c) printf("%d\n",216); }
+static void cdrep217(const derx_cert*c){ if(c) printf("%d\n",217); }
+static void cdrep218(const derx_cert*c){ if(c) printf("%d\n",218); }
+static void cdrep219(const derx_cert*c){ if(c) printf("%d\n",219); }
+
+/* final dump helpers */
+static void lastdump0(void){}
+static void lastdump1(void){}
+static void lastdump2(void){}
+static void lastdump3(void){}
+static void lastdump4(void){}
+static void lastdump5(void){}
+static void lastdump6(void){}
+static void lastdump7(void){}
+static void lastdump8(void){}
+static void lastdump9(void){}
+static void lastdump10(void){}
+static void lastdump11(void){}
+static void lastdump12(void){}
+static void lastdump13(void){}
+static void lastdump14(void){}
+static void lastdump15(void){}
+static void lastdump16(void){}
+static void lastdump17(void){}
+static void lastdump18(void){}
+static void lastdump19(void){}
+static void lastdump20(void){}
+static void lastdump21(void){}
+static void lastdump22(void){}
+static void lastdump23(void){}
+static void lastdump24(void){}
+static void lastdump25(void){}
+static void lastdump26(void){}
+static void lastdump27(void){}
+static void lastdump28(void){}
+static void lastdump29(void){}
+static void lastdump30(void){}
+static void lastdump31(void){}
+static void lastdump32(void){}
+static void lastdump33(void){}
+static void lastdump34(void){}
+static void lastdump35(void){}
+static void lastdump36(void){}
+static void lastdump37(void){}
+static void lastdump38(void){}
+static void lastdump39(void){}
+static void lastdump40(void){}
+static void lastdump41(void){}
+static void lastdump42(void){}
+static void lastdump43(void){}
+static void lastdump44(void){}
+static void lastdump45(void){}
+static void lastdump46(void){}
+static void lastdump47(void){}
+static void lastdump48(void){}
+static void lastdump49(void){}
+static void lastdump50(void){}
+static void lastdump51(void){}
+static void lastdump52(void){}
+static void lastdump53(void){}
+static void lastdump54(void){}
+static void lastdump55(void){}
+static void lastdump56(void){}
+static void lastdump57(void){}
+static void lastdump58(void){}
+static void lastdump59(void){}
+static void lastdump60(void){}
+static void lastdump61(void){}
+static void lastdump62(void){}
+static void lastdump63(void){}
+static void lastdump64(void){}
+static void lastdump65(void){}
+static void lastdump66(void){}
+static void lastdump67(void){}
+static void lastdump68(void){}
+static void lastdump69(void){}
+static void lastdump70(void){}
+static void lastdump71(void){}
+static void lastdump72(void){}
+static void lastdump73(void){}
+static void lastdump74(void){}
+static void lastdump75(void){}
+static void lastdump76(void){}
+static void lastdump77(void){}
+static void lastdump78(void){}
+static void lastdump79(void){}

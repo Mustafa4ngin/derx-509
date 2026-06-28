@@ -59,7 +59,7 @@ All code is written with extreme care for bounds, integer widths, and error path
 
 ## License
 
-Public domain or MIT (your choice). Use freely.
+This project is released into the public domain. You may also use it under the MIT License.
 
 ## Acknowledgments
 

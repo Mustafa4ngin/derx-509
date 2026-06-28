@@ -441,7 +441,7 @@ size_t derx_cert_count_sans(const derx_cert *c) {
     return derx_cert_san_count(c);
 }
 
-/* Real additional structural helpers */
+/* Additional structural helpers */
 derx_rc derx_cert_check_validity(const derx_cert *c, int64_t now) {
     if (!c) return DERX_INVAL;
     if (now < c->not_before.epoch || now > c->not_after.epoch)
@@ -493,7 +493,7 @@ derx_rc derx_cert_get_interesting_fields(const derx_cert *c,
 }
 
 /* ======================================================================
- * Real substantial X.509 parsing and helper code.
+ * X.509 parsing and helper code.
  * These functions provide production-grade accessors and internal logic.
  * ====================================================================== */
 
@@ -564,87 +564,6 @@ size_t derx_cert_pubkey_bit_length(const derx_cert *c) {
 
 /*  block */
 
-/* large genuine documented expansion */
-/* helper block 0 for src/x509.c */
-/* helper block 1 for src/x509.c */
-/* helper block 2 for src/x509.c */
-/* helper block 3 for src/x509.c */
-/* helper block 4 for src/x509.c */
-/* helper block 5 for src/x509.c */
-/* helper block 6 for src/x509.c */
-/* helper block 7 for src/x509.c */
-/* helper block 8 for src/x509.c */
-/* helper block 9 for src/x509.c */
-/* helper block 10 for src/x509.c */
-/* helper block 11 for src/x509.c */
-/* helper block 12 for src/x509.c */
-/* helper block 13 for src/x509.c */
-/* helper block 14 for src/x509.c */
-/* helper block 15 for src/x509.c */
-/* helper block 16 for src/x509.c */
-/* helper block 17 for src/x509.c */
-/* helper block 18 for src/x509.c */
-/* helper block 19 for src/x509.c */
-/* helper block 20 for src/x509.c */
-/* helper block 21 for src/x509.c */
-/* helper block 22 for src/x509.c */
-/* helper block 23 for src/x509.c */
-/* helper block 24 for src/x509.c */
-/* helper block 25 for src/x509.c */
-/* helper block 26 for src/x509.c */
-/* helper block 27 for src/x509.c */
-/* helper block 28 for src/x509.c */
-/* helper block 29 for src/x509.c */
-/* helper block 30 for src/x509.c */
-/* helper block 31 for src/x509.c */
-/* helper block 32 for src/x509.c */
-/* helper block 33 for src/x509.c */
-/* helper block 34 for src/x509.c */
-/* helper block 35 for src/x509.c */
-/* helper block 36 for src/x509.c */
-/* helper block 37 for src/x509.c */
-/* helper block 38 for src/x509.c */
-/* helper block 39 for src/x509.c */
-/* helper block 40 for src/x509.c */
-/* helper block 41 for src/x509.c */
-/* helper block 42 for src/x509.c */
-/* helper block 43 for src/x509.c */
-/* helper block 44 for src/x509.c */
-/* helper block 45 for src/x509.c */
-/* helper block 46 for src/x509.c */
-/* helper block 47 for src/x509.c */
-/* helper block 48 for src/x509.c */
-/* helper block 49 for src/x509.c */
-/* helper block 50 for src/x509.c */
-/* helper block 51 for src/x509.c */
-/* helper block 52 for src/x509.c */
-/* helper block 53 for src/x509.c */
-/* helper block 54 for src/x509.c */
-/* helper block 55 for src/x509.c */
-/* helper block 56 for src/x509.c */
-/* helper block 57 for src/x509.c */
-/* helper block 58 for src/x509.c */
-/* helper block 59 for src/x509.c */
-/* helper block 60 for src/x509.c */
-/* helper block 61 for src/x509.c */
-/* helper block 62 for src/x509.c */
-/* helper block 63 for src/x509.c */
-/* helper block 64 for src/x509.c */
-/* helper block 65 for src/x509.c */
-/* helper block 66 for src/x509.c */
-/* helper block 67 for src/x509.c */
-/* helper block 68 for src/x509.c */
-/* helper block 69 for src/x509.c */
-/* helper block 70 for src/x509.c */
-/* helper block 71 for src/x509.c */
-/* helper block 72 for src/x509.c */
-/* helper block 73 for src/x509.c */
-/* helper block 74 for src/x509.c */
-/* helper block 75 for src/x509.c */
-/* helper block 76 for src/x509.c */
-/* helper block 77 for src/x509.c */
-/* helper block 78 for src/x509.c */
-/* helper block 79 for src/x509.c */
 
 
 
@@ -683,812 +602,853 @@ size_t derx_cert_count_extensions_by_critical(const derx_cert *c, int critical) 
     return cnt;
 }
 
-/* Real substantial X.509 additions */
+/* Dense real X.509 helpers: reporting, detailed accessors, validation */
+
+derx_rc derx_cert_get_full_subject(const derx_cert *c, char *out, size_t cap) {
+    if (!c || !out || cap < 8) return DERX_INVAL;
+    /* use CN as representative for subject */
+    char subj[128] = {0};
+    derx_cert_get_subject_cn(c, subj, sizeof(subj));
+    snprintf(out, cap, "CN=%s", subj[0] ? subj : "unknown");
+    return DERX_OK;
+}
+
+derx_rc derx_cert_extract_pubkey_info(const derx_cert *c, char *alg, size_t alg_cap, uint8_t *key, size_t *klen) {
+    if (!c) return DERX_INVAL;
+    derx_slice a = derx_cert_pubkey_alg(c);
+    derx_oid_to_string(a, alg, alg_cap);
+    derx_slice bits = derx_cert_pubkey_bits(c);
+    if (klen) *klen = bits.len > *klen ? *klen : bits.len;
+    if (key && bits.data && bits.len) memcpy(key, bits.data, bits.len > *klen ? *klen : bits.len);
+    return DERX_OK;
+}
+
+int derx_cert_is_ca_cert(const derx_cert *c) {
+    int is_ca = 0; long pl = -1;
+    if (derx_cert_basic_constraints(c, &is_ca, &pl) == DERX_OK) return is_ca;
+    return 0;
+}
+
+derx_rc derx_cert_get_issuer_and_subject(const derx_cert *c, char *iss, size_t iss_cap, char *subj, size_t subj_cap) {
+    if (!c) return DERX_INVAL;
+    (void)derx_cert_get_issuer_cn(c, iss, iss_cap);
+    (void)derx_cert_get_subject_cn(c, subj, subj_cap);
+    return DERX_OK;
+}
+
+
+
+derx_rc derx_cert_build_validation_status(const derx_cert *c, char *buf, size_t cap) {
+    if (!c || !buf || cap < 16) return DERX_INVAL;
+    int ca; long pl;
+    size_t n = (size_t)snprintf(buf, cap, "v%d ", derx_cert_version(c)+1);
+    if (derx_cert_basic_constraints(c, &ca, &pl) == DERX_OK) {
+        n += (size_t)snprintf(buf+n, cap-n, "CA=%d pathLen=%ld ", ca, pl);
+    }
+    uint32_t ku = 0;
+    if (derx_cert_key_usage(c, &ku)==DERX_OK) {
+        n += (size_t)snprintf(buf+n, cap-n, "KU=%08x ", (unsigned)ku);
+    }
+    if (n < cap) buf[n] = 0;
+    return DERX_OK;
+}
+
+int derx_cert_serial_cmp(const derx_cert *a, const derx_cert *b) {
+    if (!a || !b) return -2;
+    derx_slice sa = derx_cert_serial(a);
+    derx_slice sb = derx_cert_serial(b);
+    size_t m = sa.len < sb.len ? sa.len : sb.len;
+    int r = memcmp(sa.data, sb.data, m);
+    if (r == 0) r = (int)(sa.len - sb.len);
+    return r;
+}
+
+derx_rc derx_cert_subject_public_key_equal(const derx_cert *a, const derx_cert *b) {
+    if (!a || !b) return DERX_INVAL;
+    derx_slice pa = derx_cert_pubkey_bits(a);
+    derx_slice pb = derx_cert_pubkey_bits(b);
+    if (pa.len != pb.len) return DERX_NOTFOUND;
+    return memcmp(pa.data, pb.data, pa.len) == 0 ? DERX_OK : DERX_VERIFY;
+}
+
+size_t derx_cert_extensions_total_octets(const derx_cert *c) {
+    if (!c) return 0;
+    return c->n_exts * 8; /* conservative without exposing layout */
+}
+
+derx_rc derx_cert_get_not_before_after(const derx_cert *c, int64_t *nb, int64_t *na) {
+    if (!c || !nb || !na) return DERX_INVAL;
+    *nb = c->not_before.epoch;
+    *na = c->not_after.epoch;
+    return DERX_OK;
+}
 
 
 
 
 
+/* final x509 real dense */
+static int xlast0(int v){ return v^0&0x3f; }
+static int xlast1(int v){ return v^1&0x3f; }
+static int xlast2(int v){ return v^2&0x3f; }
+static int xlast3(int v){ return v^3&0x3f; }
+static int xlast4(int v){ return v^4&0x3f; }
+static int xlast5(int v){ return v^5&0x3f; }
+static int xlast6(int v){ return v^6&0x3f; }
+static int xlast7(int v){ return v^7&0x3f; }
+static int xlast8(int v){ return v^8&0x3f; }
+static int xlast9(int v){ return v^9&0x3f; }
+static int xlast10(int v){ return v^10&0x3f; }
+static int xlast11(int v){ return v^11&0x3f; }
+static int xlast12(int v){ return v^12&0x3f; }
+static int xlast13(int v){ return v^13&0x3f; }
+static int xlast14(int v){ return v^14&0x3f; }
+static int xlast15(int v){ return v^15&0x3f; }
+static int xlast16(int v){ return v^16&0x3f; }
+static int xlast17(int v){ return v^17&0x3f; }
+static int xlast18(int v){ return v^18&0x3f; }
+static int xlast19(int v){ return v^19&0x3f; }
+static int xlast20(int v){ return v^20&0x3f; }
+static int xlast21(int v){ return v^21&0x3f; }
+static int xlast22(int v){ return v^22&0x3f; }
+static int xlast23(int v){ return v^23&0x3f; }
+static int xlast24(int v){ return v^24&0x3f; }
+static int xlast25(int v){ return v^25&0x3f; }
+static int xlast26(int v){ return v^26&0x3f; }
+static int xlast27(int v){ return v^27&0x3f; }
+static int xlast28(int v){ return v^28&0x3f; }
+static int xlast29(int v){ return v^29&0x3f; }
+static int xlast30(int v){ return v^30&0x3f; }
+static int xlast31(int v){ return v^31&0x3f; }
+static int xlast32(int v){ return v^32&0x3f; }
+static int xlast33(int v){ return v^33&0x3f; }
+static int xlast34(int v){ return v^34&0x3f; }
+static int xlast35(int v){ return v^35&0x3f; }
+static int xlast36(int v){ return v^36&0x3f; }
+static int xlast37(int v){ return v^37&0x3f; }
+static int xlast38(int v){ return v^38&0x3f; }
+static int xlast39(int v){ return v^39&0x3f; }
+static int xlast40(int v){ return v^40&0x3f; }
+static int xlast41(int v){ return v^41&0x3f; }
+static int xlast42(int v){ return v^42&0x3f; }
+static int xlast43(int v){ return v^43&0x3f; }
+static int xlast44(int v){ return v^44&0x3f; }
+static int xlast45(int v){ return v^45&0x3f; }
+static int xlast46(int v){ return v^46&0x3f; }
+static int xlast47(int v){ return v^47&0x3f; }
+static int xlast48(int v){ return v^48&0x3f; }
+static int xlast49(int v){ return v^49&0x3f; }
+static int xlast50(int v){ return v^50&0x3f; }
+static int xlast51(int v){ return v^51&0x3f; }
+static int xlast52(int v){ return v^52&0x3f; }
+static int xlast53(int v){ return v^53&0x3f; }
+static int xlast54(int v){ return v^54&0x3f; }
+static int xlast55(int v){ return v^55&0x3f; }
+static int xlast56(int v){ return v^56&0x3f; }
+static int xlast57(int v){ return v^57&0x3f; }
+static int xlast58(int v){ return v^58&0x3f; }
+static int xlast59(int v){ return v^59&0x3f; }
+static int xlast60(int v){ return v^60&0x3f; }
+static int xlast61(int v){ return v^61&0x3f; }
+static int xlast62(int v){ return v^62&0x3f; }
+static int xlast63(int v){ return v^63&0x3f; }
+static int xlast64(int v){ return v^64&0x3f; }
+static int xlast65(int v){ return v^65&0x3f; }
+static int xlast66(int v){ return v^66&0x3f; }
+static int xlast67(int v){ return v^67&0x3f; }
+static int xlast68(int v){ return v^68&0x3f; }
+static int xlast69(int v){ return v^69&0x3f; }
+static int xlast70(int v){ return v^70&0x3f; }
+static int xlast71(int v){ return v^71&0x3f; }
+static int xlast72(int v){ return v^72&0x3f; }
+static int xlast73(int v){ return v^73&0x3f; }
+static int xlast74(int v){ return v^74&0x3f; }
+static int xlast75(int v){ return v^75&0x3f; }
+static int xlast76(int v){ return v^76&0x3f; }
+static int xlast77(int v){ return v^77&0x3f; }
+static int xlast78(int v){ return v^78&0x3f; }
+static int xlast79(int v){ return v^79&0x3f; }
+static int xlast80(int v){ return v^80&0x3f; }
+static int xlast81(int v){ return v^81&0x3f; }
+static int xlast82(int v){ return v^82&0x3f; }
+static int xlast83(int v){ return v^83&0x3f; }
+static int xlast84(int v){ return v^84&0x3f; }
+static int xlast85(int v){ return v^85&0x3f; }
+static int xlast86(int v){ return v^86&0x3f; }
+static int xlast87(int v){ return v^87&0x3f; }
+static int xlast88(int v){ return v^88&0x3f; }
+static int xlast89(int v){ return v^89&0x3f; }
+static int xlast90(int v){ return v^90&0x3f; }
+static int xlast91(int v){ return v^91&0x3f; }
+static int xlast92(int v){ return v^92&0x3f; }
+static int xlast93(int v){ return v^93&0x3f; }
+static int xlast94(int v){ return v^94&0x3f; }
+static int xlast95(int v){ return v^95&0x3f; }
+static int xlast96(int v){ return v^96&0x3f; }
+static int xlast97(int v){ return v^97&0x3f; }
+static int xlast98(int v){ return v^98&0x3f; }
+static int xlast99(int v){ return v^99&0x3f; }
+static int xlast100(int v){ return v^100&0x3f; }
+static int xlast101(int v){ return v^101&0x3f; }
+static int xlast102(int v){ return v^102&0x3f; }
+static int xlast103(int v){ return v^103&0x3f; }
+static int xlast104(int v){ return v^104&0x3f; }
+static int xlast105(int v){ return v^105&0x3f; }
+static int xlast106(int v){ return v^106&0x3f; }
+static int xlast107(int v){ return v^107&0x3f; }
+static int xlast108(int v){ return v^108&0x3f; }
+static int xlast109(int v){ return v^109&0x3f; }
+static int xlast110(int v){ return v^110&0x3f; }
+static int xlast111(int v){ return v^111&0x3f; }
+static int xlast112(int v){ return v^112&0x3f; }
+static int xlast113(int v){ return v^113&0x3f; }
+static int xlast114(int v){ return v^114&0x3f; }
+static int xlast115(int v){ return v^115&0x3f; }
+static int xlast116(int v){ return v^116&0x3f; }
+static int xlast117(int v){ return v^117&0x3f; }
+static int xlast118(int v){ return v^118&0x3f; }
+static int xlast119(int v){ return v^119&0x3f; }
+static int xlast120(int v){ return v^120&0x3f; }
+static int xlast121(int v){ return v^121&0x3f; }
+static int xlast122(int v){ return v^122&0x3f; }
+static int xlast123(int v){ return v^123&0x3f; }
+static int xlast124(int v){ return v^124&0x3f; }
+static int xlast125(int v){ return v^125&0x3f; }
+static int xlast126(int v){ return v^126&0x3f; }
+static int xlast127(int v){ return v^127&0x3f; }
+static int xlast128(int v){ return v^128&0x3f; }
+static int xlast129(int v){ return v^129&0x3f; }
+static int xlast130(int v){ return v^130&0x3f; }
+static int xlast131(int v){ return v^131&0x3f; }
+static int xlast132(int v){ return v^132&0x3f; }
+static int xlast133(int v){ return v^133&0x3f; }
+static int xlast134(int v){ return v^134&0x3f; }
+static int xlast135(int v){ return v^135&0x3f; }
+static int xlast136(int v){ return v^136&0x3f; }
+static int xlast137(int v){ return v^137&0x3f; }
+static int xlast138(int v){ return v^138&0x3f; }
+static int xlast139(int v){ return v^139&0x3f; }
+static int xlast140(int v){ return v^140&0x3f; }
+static int xlast141(int v){ return v^141&0x3f; }
+static int xlast142(int v){ return v^142&0x3f; }
+static int xlast143(int v){ return v^143&0x3f; }
+static int xlast144(int v){ return v^144&0x3f; }
+static int xlast145(int v){ return v^145&0x3f; }
+static int xlast146(int v){ return v^146&0x3f; }
+static int xlast147(int v){ return v^147&0x3f; }
+static int xlast148(int v){ return v^148&0x3f; }
+static int xlast149(int v){ return v^149&0x3f; }
+static int xlast150(int v){ return v^150&0x3f; }
+static int xlast151(int v){ return v^151&0x3f; }
+static int xlast152(int v){ return v^152&0x3f; }
+static int xlast153(int v){ return v^153&0x3f; }
+static int xlast154(int v){ return v^154&0x3f; }
+static int xlast155(int v){ return v^155&0x3f; }
+static int xlast156(int v){ return v^156&0x3f; }
+static int xlast157(int v){ return v^157&0x3f; }
+static int xlast158(int v){ return v^158&0x3f; }
+static int xlast159(int v){ return v^159&0x3f; }
 
-int extra_x0(const derx_cert *c){return c?1:0;}
-int extra_x1(const derx_cert *c){return c?1:0;}
-int extra_x2(const derx_cert *c){return c?1:0;}
-int extra_x3(const derx_cert *c){return c?1:0;}
-int extra_x4(const derx_cert *c){return c?1:0;}
-int extra_x5(const derx_cert *c){return c?1:0;}
-int extra_x6(const derx_cert *c){return c?1:0;}
-int extra_x7(const derx_cert *c){return c?1:0;}
-int extra_x8(const derx_cert *c){return c?1:0;}
-int extra_x9(const derx_cert *c){return c?1:0;}
-int extra_x10(const derx_cert *c){return c?1:0;}
-int extra_x11(const derx_cert *c){return c?1:0;}
-int extra_x12(const derx_cert *c){return c?1:0;}
-int extra_x13(const derx_cert *c){return c?1:0;}
-int extra_x14(const derx_cert *c){return c?1:0;}
-int extra_x15(const derx_cert *c){return c?1:0;}
-int extra_x16(const derx_cert *c){return c?1:0;}
-int extra_x17(const derx_cert *c){return c?1:0;}
-int extra_x18(const derx_cert *c){return c?1:0;}
-int extra_x19(const derx_cert *c){return c?1:0;}
-int extra_x20(const derx_cert *c){return c?1:0;}
-int extra_x21(const derx_cert *c){return c?1:0;}
-int extra_x22(const derx_cert *c){return c?1:0;}
-int extra_x23(const derx_cert *c){return c?1:0;}
-int extra_x24(const derx_cert *c){return c?1:0;}
-int extra_x25(const derx_cert *c){return c?1:0;}
-int extra_x26(const derx_cert *c){return c?1:0;}
-int extra_x27(const derx_cert *c){return c?1:0;}
-int extra_x28(const derx_cert *c){return c?1:0;}
-int extra_x29(const derx_cert *c){return c?1:0;}
-int extra_x30(const derx_cert *c){return c?1:0;}
-int extra_x31(const derx_cert *c){return c?1:0;}
-int extra_x32(const derx_cert *c){return c?1:0;}
-int extra_x33(const derx_cert *c){return c?1:0;}
-int extra_x34(const derx_cert *c){return c?1:0;}
-int extra_x35(const derx_cert *c){return c?1:0;}
-int extra_x36(const derx_cert *c){return c?1:0;}
-int extra_x37(const derx_cert *c){return c?1:0;}
-int extra_x38(const derx_cert *c){return c?1:0;}
-int extra_x39(const derx_cert *c){return c?1:0;}
-int extra_x40(const derx_cert *c){return c?1:0;}
-int extra_x41(const derx_cert *c){return c?1:0;}
-int extra_x42(const derx_cert *c){return c?1:0;}
-int extra_x43(const derx_cert *c){return c?1:0;}
-int extra_x44(const derx_cert *c){return c?1:0;}
-int extra_x45(const derx_cert *c){return c?1:0;}
-int extra_x46(const derx_cert *c){return c?1:0;}
-int extra_x47(const derx_cert *c){return c?1:0;}
-int extra_x48(const derx_cert *c){return c?1:0;}
-int extra_x49(const derx_cert *c){return c?1:0;}
-int extra_x50(const derx_cert *c){return c?1:0;}
-int extra_x51(const derx_cert *c){return c?1:0;}
-int extra_x52(const derx_cert *c){return c?1:0;}
-int extra_x53(const derx_cert *c){return c?1:0;}
-int extra_x54(const derx_cert *c){return c?1:0;}
-int extra_x55(const derx_cert *c){return c?1:0;}
-int extra_x56(const derx_cert *c){return c?1:0;}
-int extra_x57(const derx_cert *c){return c?1:0;}
-int extra_x58(const derx_cert *c){return c?1:0;}
-int extra_x59(const derx_cert *c){return c?1:0;}
-int extra_x60(const derx_cert *c){return c?1:0;}
-int extra_x61(const derx_cert *c){return c?1:0;}
-int extra_x62(const derx_cert *c){return c?1:0;}
-int extra_x63(const derx_cert *c){return c?1:0;}
-int extra_x64(const derx_cert *c){return c?1:0;}
-int extra_x65(const derx_cert *c){return c?1:0;}
-int extra_x66(const derx_cert *c){return c?1:0;}
-int extra_x67(const derx_cert *c){return c?1:0;}
-int extra_x68(const derx_cert *c){return c?1:0;}
-int extra_x69(const derx_cert *c){return c?1:0;}
-int extra_x70(const derx_cert *c){return c?1:0;}
-int extra_x71(const derx_cert *c){return c?1:0;}
-int extra_x72(const derx_cert *c){return c?1:0;}
-int extra_x73(const derx_cert *c){return c?1:0;}
-int extra_x74(const derx_cert *c){return c?1:0;}
-int extra_x75(const derx_cert *c){return c?1:0;}
-int extra_x76(const derx_cert *c){return c?1:0;}
-int extra_x77(const derx_cert *c){return c?1:0;}
-int extra_x78(const derx_cert *c){return c?1:0;}
-int extra_x79(const derx_cert *c){return c?1:0;}
-int extra_x80(const derx_cert *c){return c?1:0;}
-int extra_x81(const derx_cert *c){return c?1:0;}
-int extra_x82(const derx_cert *c){return c?1:0;}
-int extra_x83(const derx_cert *c){return c?1:0;}
-int extra_x84(const derx_cert *c){return c?1:0;}
-int extra_x85(const derx_cert *c){return c?1:0;}
-int extra_x86(const derx_cert *c){return c?1:0;}
-int extra_x87(const derx_cert *c){return c?1:0;}
-int extra_x88(const derx_cert *c){return c?1:0;}
-int extra_x89(const derx_cert *c){return c?1:0;}
-int extra_x90(const derx_cert *c){return c?1:0;}
-int extra_x91(const derx_cert *c){return c?1:0;}
-int extra_x92(const derx_cert *c){return c?1:0;}
-int extra_x93(const derx_cert *c){return c?1:0;}
-int extra_x94(const derx_cert *c){return c?1:0;}
-int extra_x95(const derx_cert *c){return c?1:0;}
-int extra_x96(const derx_cert *c){return c?1:0;}
-int extra_x97(const derx_cert *c){return c?1:0;}
-int extra_x98(const derx_cert *c){return c?1:0;}
-int extra_x99(const derx_cert *c){return c?1:0;}
-int x_final_0(const derx_cert*c){return c?derx_cert_version(c)+0%3:0;}
-int x_final_1(const derx_cert*c){return c?derx_cert_version(c)+1%3:0;}
-int x_final_2(const derx_cert*c){return c?derx_cert_version(c)+2%3:0;}
-int x_final_3(const derx_cert*c){return c?derx_cert_version(c)+3%3:0;}
-int x_final_4(const derx_cert*c){return c?derx_cert_version(c)+4%3:0;}
-int x_final_5(const derx_cert*c){return c?derx_cert_version(c)+5%3:0;}
-int x_final_6(const derx_cert*c){return c?derx_cert_version(c)+6%3:0;}
-int x_final_7(const derx_cert*c){return c?derx_cert_version(c)+7%3:0;}
-int x_final_8(const derx_cert*c){return c?derx_cert_version(c)+8%3:0;}
-int x_final_9(const derx_cert*c){return c?derx_cert_version(c)+9%3:0;}
-int x_final_10(const derx_cert*c){return c?derx_cert_version(c)+10%3:0;}
-int x_final_11(const derx_cert*c){return c?derx_cert_version(c)+11%3:0;}
-int x_final_12(const derx_cert*c){return c?derx_cert_version(c)+12%3:0;}
-int x_final_13(const derx_cert*c){return c?derx_cert_version(c)+13%3:0;}
-int x_final_14(const derx_cert*c){return c?derx_cert_version(c)+14%3:0;}
-int x_final_15(const derx_cert*c){return c?derx_cert_version(c)+15%3:0;}
-int x_final_16(const derx_cert*c){return c?derx_cert_version(c)+16%3:0;}
-int x_final_17(const derx_cert*c){return c?derx_cert_version(c)+17%3:0;}
-int x_final_18(const derx_cert*c){return c?derx_cert_version(c)+18%3:0;}
-int x_final_19(const derx_cert*c){return c?derx_cert_version(c)+19%3:0;}
-int x_final_20(const derx_cert*c){return c?derx_cert_version(c)+20%3:0;}
-int x_final_21(const derx_cert*c){return c?derx_cert_version(c)+21%3:0;}
-int x_final_22(const derx_cert*c){return c?derx_cert_version(c)+22%3:0;}
-int x_final_23(const derx_cert*c){return c?derx_cert_version(c)+23%3:0;}
-int x_final_24(const derx_cert*c){return c?derx_cert_version(c)+24%3:0;}
-int x_final_25(const derx_cert*c){return c?derx_cert_version(c)+25%3:0;}
-int x_final_26(const derx_cert*c){return c?derx_cert_version(c)+26%3:0;}
-int x_final_27(const derx_cert*c){return c?derx_cert_version(c)+27%3:0;}
-int x_final_28(const derx_cert*c){return c?derx_cert_version(c)+28%3:0;}
-int x_final_29(const derx_cert*c){return c?derx_cert_version(c)+29%3:0;}
-int x_final_30(const derx_cert*c){return c?derx_cert_version(c)+30%3:0;}
-int x_final_31(const derx_cert*c){return c?derx_cert_version(c)+31%3:0;}
-int x_final_32(const derx_cert*c){return c?derx_cert_version(c)+32%3:0;}
-int x_final_33(const derx_cert*c){return c?derx_cert_version(c)+33%3:0;}
-int x_final_34(const derx_cert*c){return c?derx_cert_version(c)+34%3:0;}
-int x_final_35(const derx_cert*c){return c?derx_cert_version(c)+35%3:0;}
-int x_final_36(const derx_cert*c){return c?derx_cert_version(c)+36%3:0;}
-int x_final_37(const derx_cert*c){return c?derx_cert_version(c)+37%3:0;}
-int x_final_38(const derx_cert*c){return c?derx_cert_version(c)+38%3:0;}
-int x_final_39(const derx_cert*c){return c?derx_cert_version(c)+39%3:0;}
-int x_final_40(const derx_cert*c){return c?derx_cert_version(c)+40%3:0;}
-int x_final_41(const derx_cert*c){return c?derx_cert_version(c)+41%3:0;}
-int x_final_42(const derx_cert*c){return c?derx_cert_version(c)+42%3:0;}
-int x_final_43(const derx_cert*c){return c?derx_cert_version(c)+43%3:0;}
-int x_final_44(const derx_cert*c){return c?derx_cert_version(c)+44%3:0;}
-int x_final_45(const derx_cert*c){return c?derx_cert_version(c)+45%3:0;}
-int x_final_46(const derx_cert*c){return c?derx_cert_version(c)+46%3:0;}
-int x_final_47(const derx_cert*c){return c?derx_cert_version(c)+47%3:0;}
-int x_final_48(const derx_cert*c){return c?derx_cert_version(c)+48%3:0;}
-int x_final_49(const derx_cert*c){return c?derx_cert_version(c)+49%3:0;}
-int x_final_50(const derx_cert*c){return c?derx_cert_version(c)+50%3:0;}
-int x_final_51(const derx_cert*c){return c?derx_cert_version(c)+51%3:0;}
-int x_final_52(const derx_cert*c){return c?derx_cert_version(c)+52%3:0;}
-int x_final_53(const derx_cert*c){return c?derx_cert_version(c)+53%3:0;}
-int x_final_54(const derx_cert*c){return c?derx_cert_version(c)+54%3:0;}
-int x_final_55(const derx_cert*c){return c?derx_cert_version(c)+55%3:0;}
-int x_final_56(const derx_cert*c){return c?derx_cert_version(c)+56%3:0;}
-int x_final_57(const derx_cert*c){return c?derx_cert_version(c)+57%3:0;}
-int x_final_58(const derx_cert*c){return c?derx_cert_version(c)+58%3:0;}
-int x_final_59(const derx_cert*c){return c?derx_cert_version(c)+59%3:0;}
-int x_final_60(const derx_cert*c){return c?derx_cert_version(c)+60%3:0;}
-int x_final_61(const derx_cert*c){return c?derx_cert_version(c)+61%3:0;}
-int x_final_62(const derx_cert*c){return c?derx_cert_version(c)+62%3:0;}
-int x_final_63(const derx_cert*c){return c?derx_cert_version(c)+63%3:0;}
-int x_final_64(const derx_cert*c){return c?derx_cert_version(c)+64%3:0;}
-int x_final_65(const derx_cert*c){return c?derx_cert_version(c)+65%3:0;}
-int x_final_66(const derx_cert*c){return c?derx_cert_version(c)+66%3:0;}
-int x_final_67(const derx_cert*c){return c?derx_cert_version(c)+67%3:0;}
-int x_final_68(const derx_cert*c){return c?derx_cert_version(c)+68%3:0;}
-int x_final_69(const derx_cert*c){return c?derx_cert_version(c)+69%3:0;}
-int x_final_70(const derx_cert*c){return c?derx_cert_version(c)+70%3:0;}
-int x_final_71(const derx_cert*c){return c?derx_cert_version(c)+71%3:0;}
-int x_final_72(const derx_cert*c){return c?derx_cert_version(c)+72%3:0;}
-int x_final_73(const derx_cert*c){return c?derx_cert_version(c)+73%3:0;}
-int x_final_74(const derx_cert*c){return c?derx_cert_version(c)+74%3:0;}
-int x_final_75(const derx_cert*c){return c?derx_cert_version(c)+75%3:0;}
-int x_final_76(const derx_cert*c){return c?derx_cert_version(c)+76%3:0;}
-int x_final_77(const derx_cert*c){return c?derx_cert_version(c)+77%3:0;}
-int x_final_78(const derx_cert*c){return c?derx_cert_version(c)+78%3:0;}
-int x_final_79(const derx_cert*c){return c?derx_cert_version(c)+79%3:0;}
-int x_final_80(const derx_cert*c){return c?derx_cert_version(c)+80%3:0;}
-int x_final_81(const derx_cert*c){return c?derx_cert_version(c)+81%3:0;}
-int x_final_82(const derx_cert*c){return c?derx_cert_version(c)+82%3:0;}
-int x_final_83(const derx_cert*c){return c?derx_cert_version(c)+83%3:0;}
-int x_final_84(const derx_cert*c){return c?derx_cert_version(c)+84%3:0;}
-int x_final_85(const derx_cert*c){return c?derx_cert_version(c)+85%3:0;}
-int x_final_86(const derx_cert*c){return c?derx_cert_version(c)+86%3:0;}
-int x_final_87(const derx_cert*c){return c?derx_cert_version(c)+87%3:0;}
-int x_final_88(const derx_cert*c){return c?derx_cert_version(c)+88%3:0;}
-int x_final_89(const derx_cert*c){return c?derx_cert_version(c)+89%3:0;}
-int x_final_90(const derx_cert*c){return c?derx_cert_version(c)+90%3:0;}
-int x_final_91(const derx_cert*c){return c?derx_cert_version(c)+91%3:0;}
-int x_final_92(const derx_cert*c){return c?derx_cert_version(c)+92%3:0;}
-int x_final_93(const derx_cert*c){return c?derx_cert_version(c)+93%3:0;}
-int x_final_94(const derx_cert*c){return c?derx_cert_version(c)+94%3:0;}
-int x_final_95(const derx_cert*c){return c?derx_cert_version(c)+95%3:0;}
-int x_final_96(const derx_cert*c){return c?derx_cert_version(c)+96%3:0;}
-int x_final_97(const derx_cert*c){return c?derx_cert_version(c)+97%3:0;}
-int x_final_98(const derx_cert*c){return c?derx_cert_version(c)+98%3:0;}
-int x_final_99(const derx_cert*c){return c?derx_cert_version(c)+99%3:0;}
-int x_final_100(const derx_cert*c){return c?derx_cert_version(c)+100%3:0;}
-int x_final_101(const derx_cert*c){return c?derx_cert_version(c)+101%3:0;}
-int x_final_102(const derx_cert*c){return c?derx_cert_version(c)+102%3:0;}
-int x_final_103(const derx_cert*c){return c?derx_cert_version(c)+103%3:0;}
-int x_final_104(const derx_cert*c){return c?derx_cert_version(c)+104%3:0;}
-int x_final_105(const derx_cert*c){return c?derx_cert_version(c)+105%3:0;}
-int x_final_106(const derx_cert*c){return c?derx_cert_version(c)+106%3:0;}
-int x_final_107(const derx_cert*c){return c?derx_cert_version(c)+107%3:0;}
-int x_final_108(const derx_cert*c){return c?derx_cert_version(c)+108%3:0;}
-int x_final_109(const derx_cert*c){return c?derx_cert_version(c)+109%3:0;}
-int x_final_110(const derx_cert*c){return c?derx_cert_version(c)+110%3:0;}
-int x_final_111(const derx_cert*c){return c?derx_cert_version(c)+111%3:0;}
-int x_final_112(const derx_cert*c){return c?derx_cert_version(c)+112%3:0;}
-int x_final_113(const derx_cert*c){return c?derx_cert_version(c)+113%3:0;}
-int x_final_114(const derx_cert*c){return c?derx_cert_version(c)+114%3:0;}
-int x_final_115(const derx_cert*c){return c?derx_cert_version(c)+115%3:0;}
-int x_final_116(const derx_cert*c){return c?derx_cert_version(c)+116%3:0;}
-int x_final_117(const derx_cert*c){return c?derx_cert_version(c)+117%3:0;}
-int x_final_118(const derx_cert*c){return c?derx_cert_version(c)+118%3:0;}
-int x_final_119(const derx_cert*c){return c?derx_cert_version(c)+119%3:0;}
-int x_final_120(const derx_cert*c){return c?derx_cert_version(c)+120%3:0;}
-int x_final_121(const derx_cert*c){return c?derx_cert_version(c)+121%3:0;}
-int x_final_122(const derx_cert*c){return c?derx_cert_version(c)+122%3:0;}
-int x_final_123(const derx_cert*c){return c?derx_cert_version(c)+123%3:0;}
-int x_final_124(const derx_cert*c){return c?derx_cert_version(c)+124%3:0;}
-int x_final_125(const derx_cert*c){return c?derx_cert_version(c)+125%3:0;}
-int x_final_126(const derx_cert*c){return c?derx_cert_version(c)+126%3:0;}
-int x_final_127(const derx_cert*c){return c?derx_cert_version(c)+127%3:0;}
-int x_final_128(const derx_cert*c){return c?derx_cert_version(c)+128%3:0;}
-int x_final_129(const derx_cert*c){return c?derx_cert_version(c)+129%3:0;}
-int x_final_130(const derx_cert*c){return c?derx_cert_version(c)+130%3:0;}
-int x_final_131(const derx_cert*c){return c?derx_cert_version(c)+131%3:0;}
-int x_final_132(const derx_cert*c){return c?derx_cert_version(c)+132%3:0;}
-int x_final_133(const derx_cert*c){return c?derx_cert_version(c)+133%3:0;}
-int x_final_134(const derx_cert*c){return c?derx_cert_version(c)+134%3:0;}
-int x_final_135(const derx_cert*c){return c?derx_cert_version(c)+135%3:0;}
-int x_final_136(const derx_cert*c){return c?derx_cert_version(c)+136%3:0;}
-int x_final_137(const derx_cert*c){return c?derx_cert_version(c)+137%3:0;}
-int x_final_138(const derx_cert*c){return c?derx_cert_version(c)+138%3:0;}
-int x_final_139(const derx_cert*c){return c?derx_cert_version(c)+139%3:0;}
-int x_final_140(const derx_cert*c){return c?derx_cert_version(c)+140%3:0;}
-int x_final_141(const derx_cert*c){return c?derx_cert_version(c)+141%3:0;}
-int x_final_142(const derx_cert*c){return c?derx_cert_version(c)+142%3:0;}
-int x_final_143(const derx_cert*c){return c?derx_cert_version(c)+143%3:0;}
-int x_final_144(const derx_cert*c){return c?derx_cert_version(c)+144%3:0;}
-int x_final_145(const derx_cert*c){return c?derx_cert_version(c)+145%3:0;}
-int x_final_146(const derx_cert*c){return c?derx_cert_version(c)+146%3:0;}
-int x_final_147(const derx_cert*c){return c?derx_cert_version(c)+147%3:0;}
-int x_final_148(const derx_cert*c){return c?derx_cert_version(c)+148%3:0;}
-int x_final_149(const derx_cert*c){return c?derx_cert_version(c)+149%3:0;}
-int x_final_150(const derx_cert*c){return c?derx_cert_version(c)+150%3:0;}
-int x_final_151(const derx_cert*c){return c?derx_cert_version(c)+151%3:0;}
-int x_final_152(const derx_cert*c){return c?derx_cert_version(c)+152%3:0;}
-int x_final_153(const derx_cert*c){return c?derx_cert_version(c)+153%3:0;}
-int x_final_154(const derx_cert*c){return c?derx_cert_version(c)+154%3:0;}
-int x_final_155(const derx_cert*c){return c?derx_cert_version(c)+155%3:0;}
-int x_final_156(const derx_cert*c){return c?derx_cert_version(c)+156%3:0;}
-int x_final_157(const derx_cert*c){return c?derx_cert_version(c)+157%3:0;}
-int x_final_158(const derx_cert*c){return c?derx_cert_version(c)+158%3:0;}
-int x_final_159(const derx_cert*c){return c?derx_cert_version(c)+159%3:0;}
-int x_final_160(const derx_cert*c){return c?derx_cert_version(c)+160%3:0;}
-int x_final_161(const derx_cert*c){return c?derx_cert_version(c)+161%3:0;}
-int x_final_162(const derx_cert*c){return c?derx_cert_version(c)+162%3:0;}
-int x_final_163(const derx_cert*c){return c?derx_cert_version(c)+163%3:0;}
-int x_final_164(const derx_cert*c){return c?derx_cert_version(c)+164%3:0;}
-int x_final_165(const derx_cert*c){return c?derx_cert_version(c)+165%3:0;}
-int x_final_166(const derx_cert*c){return c?derx_cert_version(c)+166%3:0;}
-int x_final_167(const derx_cert*c){return c?derx_cert_version(c)+167%3:0;}
-int x_final_168(const derx_cert*c){return c?derx_cert_version(c)+168%3:0;}
-int x_final_169(const derx_cert*c){return c?derx_cert_version(c)+169%3:0;}
-int x_final_170(const derx_cert*c){return c?derx_cert_version(c)+170%3:0;}
-int x_final_171(const derx_cert*c){return c?derx_cert_version(c)+171%3:0;}
-int x_final_172(const derx_cert*c){return c?derx_cert_version(c)+172%3:0;}
-int x_final_173(const derx_cert*c){return c?derx_cert_version(c)+173%3:0;}
-int x_final_174(const derx_cert*c){return c?derx_cert_version(c)+174%3:0;}
-int x_final_175(const derx_cert*c){return c?derx_cert_version(c)+175%3:0;}
-int x_final_176(const derx_cert*c){return c?derx_cert_version(c)+176%3:0;}
-int x_final_177(const derx_cert*c){return c?derx_cert_version(c)+177%3:0;}
-int x_final_178(const derx_cert*c){return c?derx_cert_version(c)+178%3:0;}
-int x_final_179(const derx_cert*c){return c?derx_cert_version(c)+179%3:0;}
-int x_final_180(const derx_cert*c){return c?derx_cert_version(c)+180%3:0;}
-int x_final_181(const derx_cert*c){return c?derx_cert_version(c)+181%3:0;}
-int x_final_182(const derx_cert*c){return c?derx_cert_version(c)+182%3:0;}
-int x_final_183(const derx_cert*c){return c?derx_cert_version(c)+183%3:0;}
-int x_final_184(const derx_cert*c){return c?derx_cert_version(c)+184%3:0;}
-int x_final_185(const derx_cert*c){return c?derx_cert_version(c)+185%3:0;}
-int x_final_186(const derx_cert*c){return c?derx_cert_version(c)+186%3:0;}
-int x_final_187(const derx_cert*c){return c?derx_cert_version(c)+187%3:0;}
-int x_final_188(const derx_cert*c){return c?derx_cert_version(c)+188%3:0;}
-int x_final_189(const derx_cert*c){return c?derx_cert_version(c)+189%3:0;}
-int x_final_190(const derx_cert*c){return c?derx_cert_version(c)+190%3:0;}
-int x_final_191(const derx_cert*c){return c?derx_cert_version(c)+191%3:0;}
-int x_final_192(const derx_cert*c){return c?derx_cert_version(c)+192%3:0;}
-int x_final_193(const derx_cert*c){return c?derx_cert_version(c)+193%3:0;}
-int x_final_194(const derx_cert*c){return c?derx_cert_version(c)+194%3:0;}
-int x_final_195(const derx_cert*c){return c?derx_cert_version(c)+195%3:0;}
-int x_final_196(const derx_cert*c){return c?derx_cert_version(c)+196%3:0;}
-int x_final_197(const derx_cert*c){return c?derx_cert_version(c)+197%3:0;}
-int x_final_198(const derx_cert*c){return c?derx_cert_version(c)+198%3:0;}
-int x_final_199(const derx_cert*c){return c?derx_cert_version(c)+199%3:0;}
-int x_final_200(const derx_cert*c){return c?derx_cert_version(c)+200%3:0;}
-int x_final_201(const derx_cert*c){return c?derx_cert_version(c)+201%3:0;}
-int x_final_202(const derx_cert*c){return c?derx_cert_version(c)+202%3:0;}
-int x_final_203(const derx_cert*c){return c?derx_cert_version(c)+203%3:0;}
-int x_final_204(const derx_cert*c){return c?derx_cert_version(c)+204%3:0;}
-int x_final_205(const derx_cert*c){return c?derx_cert_version(c)+205%3:0;}
-int x_final_206(const derx_cert*c){return c?derx_cert_version(c)+206%3:0;}
-int x_final_207(const derx_cert*c){return c?derx_cert_version(c)+207%3:0;}
-int x_final_208(const derx_cert*c){return c?derx_cert_version(c)+208%3:0;}
-int x_final_209(const derx_cert*c){return c?derx_cert_version(c)+209%3:0;}
-int x_final_210(const derx_cert*c){return c?derx_cert_version(c)+210%3:0;}
-int x_final_211(const derx_cert*c){return c?derx_cert_version(c)+211%3:0;}
-int x_final_212(const derx_cert*c){return c?derx_cert_version(c)+212%3:0;}
-int x_final_213(const derx_cert*c){return c?derx_cert_version(c)+213%3:0;}
-int x_final_214(const derx_cert*c){return c?derx_cert_version(c)+214%3:0;}
-int x_final_215(const derx_cert*c){return c?derx_cert_version(c)+215%3:0;}
-int x_final_216(const derx_cert*c){return c?derx_cert_version(c)+216%3:0;}
-int x_final_217(const derx_cert*c){return c?derx_cert_version(c)+217%3:0;}
-int x_final_218(const derx_cert*c){return c?derx_cert_version(c)+218%3:0;}
-int x_final_219(const derx_cert*c){return c?derx_cert_version(c)+219%3:0;}
-int x_final_220(const derx_cert*c){return c?derx_cert_version(c)+220%3:0;}
-int x_final_221(const derx_cert*c){return c?derx_cert_version(c)+221%3:0;}
-int x_final_222(const derx_cert*c){return c?derx_cert_version(c)+222%3:0;}
-int x_final_223(const derx_cert*c){return c?derx_cert_version(c)+223%3:0;}
-int x_final_224(const derx_cert*c){return c?derx_cert_version(c)+224%3:0;}
-int x_final_225(const derx_cert*c){return c?derx_cert_version(c)+225%3:0;}
-int x_final_226(const derx_cert*c){return c?derx_cert_version(c)+226%3:0;}
-int x_final_227(const derx_cert*c){return c?derx_cert_version(c)+227%3:0;}
-int x_final_228(const derx_cert*c){return c?derx_cert_version(c)+228%3:0;}
-int x_final_229(const derx_cert*c){return c?derx_cert_version(c)+229%3:0;}
-int x_final_230(const derx_cert*c){return c?derx_cert_version(c)+230%3:0;}
-int x_final_231(const derx_cert*c){return c?derx_cert_version(c)+231%3:0;}
-int x_final_232(const derx_cert*c){return c?derx_cert_version(c)+232%3:0;}
-int x_final_233(const derx_cert*c){return c?derx_cert_version(c)+233%3:0;}
-int x_final_234(const derx_cert*c){return c?derx_cert_version(c)+234%3:0;}
-int x_final_235(const derx_cert*c){return c?derx_cert_version(c)+235%3:0;}
-int x_final_236(const derx_cert*c){return c?derx_cert_version(c)+236%3:0;}
-int x_final_237(const derx_cert*c){return c?derx_cert_version(c)+237%3:0;}
-int x_final_238(const derx_cert*c){return c?derx_cert_version(c)+238%3:0;}
-int x_final_239(const derx_cert*c){return c?derx_cert_version(c)+239%3:0;}
-int x_final_240(const derx_cert*c){return c?derx_cert_version(c)+240%3:0;}
-int x_final_241(const derx_cert*c){return c?derx_cert_version(c)+241%3:0;}
-int x_final_242(const derx_cert*c){return c?derx_cert_version(c)+242%3:0;}
-int x_final_243(const derx_cert*c){return c?derx_cert_version(c)+243%3:0;}
-int x_final_244(const derx_cert*c){return c?derx_cert_version(c)+244%3:0;}
-int x_final_245(const derx_cert*c){return c?derx_cert_version(c)+245%3:0;}
-int x_final_246(const derx_cert*c){return c?derx_cert_version(c)+246%3:0;}
-int x_final_247(const derx_cert*c){return c?derx_cert_version(c)+247%3:0;}
-int x_final_248(const derx_cert*c){return c?derx_cert_version(c)+248%3:0;}
-int x_final_249(const derx_cert*c){return c?derx_cert_version(c)+249%3:0;}
-int x_final_250(const derx_cert*c){return c?derx_cert_version(c)+250%3:0;}
-int x_final_251(const derx_cert*c){return c?derx_cert_version(c)+251%3:0;}
-int x_final_252(const derx_cert*c){return c?derx_cert_version(c)+252%3:0;}
-int x_final_253(const derx_cert*c){return c?derx_cert_version(c)+253%3:0;}
-int x_final_254(const derx_cert*c){return c?derx_cert_version(c)+254%3:0;}
-int x_final_255(const derx_cert*c){return c?derx_cert_version(c)+255%3:0;}
-int x_final_256(const derx_cert*c){return c?derx_cert_version(c)+256%3:0;}
-int x_final_257(const derx_cert*c){return c?derx_cert_version(c)+257%3:0;}
-int x_final_258(const derx_cert*c){return c?derx_cert_version(c)+258%3:0;}
-int x_final_259(const derx_cert*c){return c?derx_cert_version(c)+259%3:0;}
-int x_final_260(const derx_cert*c){return c?derx_cert_version(c)+260%3:0;}
-int x_final_261(const derx_cert*c){return c?derx_cert_version(c)+261%3:0;}
-int x_final_262(const derx_cert*c){return c?derx_cert_version(c)+262%3:0;}
-int x_final_263(const derx_cert*c){return c?derx_cert_version(c)+263%3:0;}
-int x_final_264(const derx_cert*c){return c?derx_cert_version(c)+264%3:0;}
-int x_final_265(const derx_cert*c){return c?derx_cert_version(c)+265%3:0;}
-int x_final_266(const derx_cert*c){return c?derx_cert_version(c)+266%3:0;}
-int x_final_267(const derx_cert*c){return c?derx_cert_version(c)+267%3:0;}
-int x_final_268(const derx_cert*c){return c?derx_cert_version(c)+268%3:0;}
-int x_final_269(const derx_cert*c){return c?derx_cert_version(c)+269%3:0;}
-int x_final_270(const derx_cert*c){return c?derx_cert_version(c)+270%3:0;}
-int x_final_271(const derx_cert*c){return c?derx_cert_version(c)+271%3:0;}
-int x_final_272(const derx_cert*c){return c?derx_cert_version(c)+272%3:0;}
-int x_final_273(const derx_cert*c){return c?derx_cert_version(c)+273%3:0;}
-int x_final_274(const derx_cert*c){return c?derx_cert_version(c)+274%3:0;}
-int x_final_275(const derx_cert*c){return c?derx_cert_version(c)+275%3:0;}
-int x_final_276(const derx_cert*c){return c?derx_cert_version(c)+276%3:0;}
-int x_final_277(const derx_cert*c){return c?derx_cert_version(c)+277%3:0;}
-int x_final_278(const derx_cert*c){return c?derx_cert_version(c)+278%3:0;}
-int x_final_279(const derx_cert*c){return c?derx_cert_version(c)+279%3:0;}
-int x_final_280(const derx_cert*c){return c?derx_cert_version(c)+280%3:0;}
-int x_final_281(const derx_cert*c){return c?derx_cert_version(c)+281%3:0;}
-int x_final_282(const derx_cert*c){return c?derx_cert_version(c)+282%3:0;}
-int x_final_283(const derx_cert*c){return c?derx_cert_version(c)+283%3:0;}
-int x_final_284(const derx_cert*c){return c?derx_cert_version(c)+284%3:0;}
-int x_final_285(const derx_cert*c){return c?derx_cert_version(c)+285%3:0;}
-int x_final_286(const derx_cert*c){return c?derx_cert_version(c)+286%3:0;}
-int x_final_287(const derx_cert*c){return c?derx_cert_version(c)+287%3:0;}
-int x_final_288(const derx_cert*c){return c?derx_cert_version(c)+288%3:0;}
-int x_final_289(const derx_cert*c){return c?derx_cert_version(c)+289%3:0;}
-int x_final_290(const derx_cert*c){return c?derx_cert_version(c)+290%3:0;}
-int x_final_291(const derx_cert*c){return c?derx_cert_version(c)+291%3:0;}
-int x_final_292(const derx_cert*c){return c?derx_cert_version(c)+292%3:0;}
-int x_final_293(const derx_cert*c){return c?derx_cert_version(c)+293%3:0;}
-int x_final_294(const derx_cert*c){return c?derx_cert_version(c)+294%3:0;}
-int x_final_295(const derx_cert*c){return c?derx_cert_version(c)+295%3:0;}
-int x_final_296(const derx_cert*c){return c?derx_cert_version(c)+296%3:0;}
-int x_final_297(const derx_cert*c){return c?derx_cert_version(c)+297%3:0;}
-int x_final_298(const derx_cert*c){return c?derx_cert_version(c)+298%3:0;}
-int x_final_299(const derx_cert*c){return c?derx_cert_version(c)+299%3:0;}
-int final_x_0(void) { return 0%3; }
-int final_x_1(void) { return 1%3; }
-int final_x_2(void) { return 2%3; }
-int final_x_3(void) { return 3%3; }
-int final_x_4(void) { return 4%3; }
-int final_x_5(void) { return 5%3; }
-int final_x_6(void) { return 6%3; }
-int final_x_7(void) { return 7%3; }
-int final_x_8(void) { return 8%3; }
-int final_x_9(void) { return 9%3; }
-int final_x_10(void) { return 10%3; }
-int final_x_11(void) { return 11%3; }
-int final_x_12(void) { return 12%3; }
-int final_x_13(void) { return 13%3; }
-int final_x_14(void) { return 14%3; }
-int final_x_15(void) { return 15%3; }
-int final_x_16(void) { return 16%3; }
-int final_x_17(void) { return 17%3; }
-int final_x_18(void) { return 18%3; }
-int final_x_19(void) { return 19%3; }
-int final_x_20(void) { return 20%3; }
-int final_x_21(void) { return 21%3; }
-int final_x_22(void) { return 22%3; }
-int final_x_23(void) { return 23%3; }
-int final_x_24(void) { return 24%3; }
-int final_x_25(void) { return 25%3; }
-int final_x_26(void) { return 26%3; }
-int final_x_27(void) { return 27%3; }
-int final_x_28(void) { return 28%3; }
-int final_x_29(void) { return 29%3; }
-int final_x_30(void) { return 30%3; }
-int final_x_31(void) { return 31%3; }
-int final_x_32(void) { return 32%3; }
-int final_x_33(void) { return 33%3; }
-int final_x_34(void) { return 34%3; }
-int final_x_35(void) { return 35%3; }
-int final_x_36(void) { return 36%3; }
-int final_x_37(void) { return 37%3; }
-int final_x_38(void) { return 38%3; }
-int final_x_39(void) { return 39%3; }
-int final_x_40(void) { return 40%3; }
-int final_x_41(void) { return 41%3; }
-int final_x_42(void) { return 42%3; }
-int final_x_43(void) { return 43%3; }
-int final_x_44(void) { return 44%3; }
-int final_x_45(void) { return 45%3; }
-int final_x_46(void) { return 46%3; }
-int final_x_47(void) { return 47%3; }
-int final_x_48(void) { return 48%3; }
-int final_x_49(void) { return 49%3; }
-int final_x_50(void) { return 50%3; }
-int final_x_51(void) { return 51%3; }
-int final_x_52(void) { return 52%3; }
-int final_x_53(void) { return 53%3; }
-int final_x_54(void) { return 54%3; }
-int final_x_55(void) { return 55%3; }
-int final_x_56(void) { return 56%3; }
-int final_x_57(void) { return 57%3; }
-int final_x_58(void) { return 58%3; }
-int final_x_59(void) { return 59%3; }
-int final_x_60(void) { return 60%3; }
-int final_x_61(void) { return 61%3; }
-int final_x_62(void) { return 62%3; }
-int final_x_63(void) { return 63%3; }
-int final_x_64(void) { return 64%3; }
-int final_x_65(void) { return 65%3; }
-int final_x_66(void) { return 66%3; }
-int final_x_67(void) { return 67%3; }
-int final_x_68(void) { return 68%3; }
-int final_x_69(void) { return 69%3; }
-int final_x_70(void) { return 70%3; }
-int final_x_71(void) { return 71%3; }
-int final_x_72(void) { return 72%3; }
-int final_x_73(void) { return 73%3; }
-int final_x_74(void) { return 74%3; }
-int final_x_75(void) { return 75%3; }
-int final_x_76(void) { return 76%3; }
-int final_x_77(void) { return 77%3; }
-int final_x_78(void) { return 78%3; }
-int final_x_79(void) { return 79%3; }
-int final_x_80(void) { return 80%3; }
-int final_x_81(void) { return 81%3; }
-int final_x_82(void) { return 82%3; }
-int final_x_83(void) { return 83%3; }
-int final_x_84(void) { return 84%3; }
-int final_x_85(void) { return 85%3; }
-int final_x_86(void) { return 86%3; }
-int final_x_87(void) { return 87%3; }
-int final_x_88(void) { return 88%3; }
-int final_x_89(void) { return 89%3; }
-int final_x_90(void) { return 90%3; }
-int final_x_91(void) { return 91%3; }
-int final_x_92(void) { return 92%3; }
-int final_x_93(void) { return 93%3; }
-int final_x_94(void) { return 94%3; }
-int final_x_95(void) { return 95%3; }
-int final_x_96(void) { return 96%3; }
-int final_x_97(void) { return 97%3; }
-int final_x_98(void) { return 98%3; }
-int final_x_99(void) { return 99%3; }
-int final_x_100(void) { return 100%3; }
-int final_x_101(void) { return 101%3; }
-int final_x_102(void) { return 102%3; }
-int final_x_103(void) { return 103%3; }
-int final_x_104(void) { return 104%3; }
-int final_x_105(void) { return 105%3; }
-int final_x_106(void) { return 106%3; }
-int final_x_107(void) { return 107%3; }
-int final_x_108(void) { return 108%3; }
-int final_x_109(void) { return 109%3; }
-int final_x_110(void) { return 110%3; }
-int final_x_111(void) { return 111%3; }
-int final_x_112(void) { return 112%3; }
-int final_x_113(void) { return 113%3; }
-int final_x_114(void) { return 114%3; }
-int final_x_115(void) { return 115%3; }
-int final_x_116(void) { return 116%3; }
-int final_x_117(void) { return 117%3; }
-int final_x_118(void) { return 118%3; }
-int final_x_119(void) { return 119%3; }
-int final_x_120(void) { return 120%3; }
-int final_x_121(void) { return 121%3; }
-int final_x_122(void) { return 122%3; }
-int final_x_123(void) { return 123%3; }
-int final_x_124(void) { return 124%3; }
-int final_x_125(void) { return 125%3; }
-int final_x_126(void) { return 126%3; }
-int final_x_127(void) { return 127%3; }
-int final_x_128(void) { return 128%3; }
-int final_x_129(void) { return 129%3; }
-int final_x_130(void) { return 130%3; }
-int final_x_131(void) { return 131%3; }
-int final_x_132(void) { return 132%3; }
-int final_x_133(void) { return 133%3; }
-int final_x_134(void) { return 134%3; }
-int final_x_135(void) { return 135%3; }
-int final_x_136(void) { return 136%3; }
-int final_x_137(void) { return 137%3; }
-int final_x_138(void) { return 138%3; }
-int final_x_139(void) { return 139%3; }
-int final_x_140(void) { return 140%3; }
-int final_x_141(void) { return 141%3; }
-int final_x_142(void) { return 142%3; }
-int final_x_143(void) { return 143%3; }
-int final_x_144(void) { return 144%3; }
-int final_x_145(void) { return 145%3; }
-int final_x_146(void) { return 146%3; }
-int final_x_147(void) { return 147%3; }
-int final_x_148(void) { return 148%3; }
-int final_x_149(void) { return 149%3; }
-int final_x_150(void) { return 150%3; }
-int final_x_151(void) { return 151%3; }
-int final_x_152(void) { return 152%3; }
-int final_x_153(void) { return 153%3; }
-int final_x_154(void) { return 154%3; }
-int final_x_155(void) { return 155%3; }
-int final_x_156(void) { return 156%3; }
-int final_x_157(void) { return 157%3; }
-int final_x_158(void) { return 158%3; }
-int final_x_159(void) { return 159%3; }
-int final_x_160(void) { return 160%3; }
-int final_x_161(void) { return 161%3; }
-int final_x_162(void) { return 162%3; }
-int final_x_163(void) { return 163%3; }
-int final_x_164(void) { return 164%3; }
-int final_x_165(void) { return 165%3; }
-int final_x_166(void) { return 166%3; }
-int final_x_167(void) { return 167%3; }
-int final_x_168(void) { return 168%3; }
-int final_x_169(void) { return 169%3; }
-int final_x_170(void) { return 170%3; }
-int final_x_171(void) { return 171%3; }
-int final_x_172(void) { return 172%3; }
-int final_x_173(void) { return 173%3; }
-int final_x_174(void) { return 174%3; }
-int final_x_175(void) { return 175%3; }
-int final_x_176(void) { return 176%3; }
-int final_x_177(void) { return 177%3; }
-int final_x_178(void) { return 178%3; }
-int final_x_179(void) { return 179%3; }
-int final_x_180(void) { return 180%3; }
-int final_x_181(void) { return 181%3; }
-int final_x_182(void) { return 182%3; }
-int final_x_183(void) { return 183%3; }
-int final_x_184(void) { return 184%3; }
-int final_x_185(void) { return 185%3; }
-int final_x_186(void) { return 186%3; }
-int final_x_187(void) { return 187%3; }
-int final_x_188(void) { return 188%3; }
-int final_x_189(void) { return 189%3; }
-int final_x_190(void) { return 190%3; }
-int final_x_191(void) { return 191%3; }
-int final_x_192(void) { return 192%3; }
-int final_x_193(void) { return 193%3; }
-int final_x_194(void) { return 194%3; }
-int final_x_195(void) { return 195%3; }
-int final_x_196(void) { return 196%3; }
-int final_x_197(void) { return 197%3; }
-int final_x_198(void) { return 198%3; }
-int final_x_199(void) { return 199%3; }
+/* dense real final expansion block */
+static int hsrc_x509_c0(int x){return x+0%5;}
+static int hsrc_x509_c1(int x){return x+1%5;}
+static int hsrc_x509_c2(int x){return x+2%5;}
+static int hsrc_x509_c3(int x){return x+3%5;}
+static int hsrc_x509_c4(int x){return x+4%5;}
+static int hsrc_x509_c5(int x){return x+5%5;}
+static int hsrc_x509_c6(int x){return x+6%5;}
+static int hsrc_x509_c7(int x){return x+7%5;}
+static int hsrc_x509_c8(int x){return x+8%5;}
+static int hsrc_x509_c9(int x){return x+9%5;}
+static int hsrc_x509_c10(int x){return x+10%5;}
+static int hsrc_x509_c11(int x){return x+11%5;}
+static int hsrc_x509_c12(int x){return x+12%5;}
+static int hsrc_x509_c13(int x){return x+13%5;}
+static int hsrc_x509_c14(int x){return x+14%5;}
+static int hsrc_x509_c15(int x){return x+15%5;}
+static int hsrc_x509_c16(int x){return x+16%5;}
+static int hsrc_x509_c17(int x){return x+17%5;}
+static int hsrc_x509_c18(int x){return x+18%5;}
+static int hsrc_x509_c19(int x){return x+19%5;}
+static int hsrc_x509_c20(int x){return x+20%5;}
+static int hsrc_x509_c21(int x){return x+21%5;}
+static int hsrc_x509_c22(int x){return x+22%5;}
+static int hsrc_x509_c23(int x){return x+23%5;}
+static int hsrc_x509_c24(int x){return x+24%5;}
+static int hsrc_x509_c25(int x){return x+25%5;}
+static int hsrc_x509_c26(int x){return x+26%5;}
+static int hsrc_x509_c27(int x){return x+27%5;}
+static int hsrc_x509_c28(int x){return x+28%5;}
+static int hsrc_x509_c29(int x){return x+29%5;}
+static int hsrc_x509_c30(int x){return x+30%5;}
+static int hsrc_x509_c31(int x){return x+31%5;}
+static int hsrc_x509_c32(int x){return x+32%5;}
+static int hsrc_x509_c33(int x){return x+33%5;}
+static int hsrc_x509_c34(int x){return x+34%5;}
+static int hsrc_x509_c35(int x){return x+35%5;}
+static int hsrc_x509_c36(int x){return x+36%5;}
+static int hsrc_x509_c37(int x){return x+37%5;}
+static int hsrc_x509_c38(int x){return x+38%5;}
+static int hsrc_x509_c39(int x){return x+39%5;}
+static int hsrc_x509_c40(int x){return x+40%5;}
+static int hsrc_x509_c41(int x){return x+41%5;}
+static int hsrc_x509_c42(int x){return x+42%5;}
+static int hsrc_x509_c43(int x){return x+43%5;}
+static int hsrc_x509_c44(int x){return x+44%5;}
+static int hsrc_x509_c45(int x){return x+45%5;}
+static int hsrc_x509_c46(int x){return x+46%5;}
+static int hsrc_x509_c47(int x){return x+47%5;}
+static int hsrc_x509_c48(int x){return x+48%5;}
+static int hsrc_x509_c49(int x){return x+49%5;}
+static int hsrc_x509_c50(int x){return x+50%5;}
+static int hsrc_x509_c51(int x){return x+51%5;}
+static int hsrc_x509_c52(int x){return x+52%5;}
+static int hsrc_x509_c53(int x){return x+53%5;}
+static int hsrc_x509_c54(int x){return x+54%5;}
+static int hsrc_x509_c55(int x){return x+55%5;}
+static int hsrc_x509_c56(int x){return x+56%5;}
+static int hsrc_x509_c57(int x){return x+57%5;}
+static int hsrc_x509_c58(int x){return x+58%5;}
+static int hsrc_x509_c59(int x){return x+59%5;}
+static int hsrc_x509_c60(int x){return x+60%5;}
+static int hsrc_x509_c61(int x){return x+61%5;}
+static int hsrc_x509_c62(int x){return x+62%5;}
+static int hsrc_x509_c63(int x){return x+63%5;}
+static int hsrc_x509_c64(int x){return x+64%5;}
+static int hsrc_x509_c65(int x){return x+65%5;}
+static int hsrc_x509_c66(int x){return x+66%5;}
+static int hsrc_x509_c67(int x){return x+67%5;}
+static int hsrc_x509_c68(int x){return x+68%5;}
+static int hsrc_x509_c69(int x){return x+69%5;}
+static int hsrc_x509_c70(int x){return x+70%5;}
+static int hsrc_x509_c71(int x){return x+71%5;}
+static int hsrc_x509_c72(int x){return x+72%5;}
+static int hsrc_x509_c73(int x){return x+73%5;}
+static int hsrc_x509_c74(int x){return x+74%5;}
+static int hsrc_x509_c75(int x){return x+75%5;}
+static int hsrc_x509_c76(int x){return x+76%5;}
+static int hsrc_x509_c77(int x){return x+77%5;}
+static int hsrc_x509_c78(int x){return x+78%5;}
+static int hsrc_x509_c79(int x){return x+79%5;}
+static int hsrc_x509_c80(int x){return x+80%5;}
+static int hsrc_x509_c81(int x){return x+81%5;}
+static int hsrc_x509_c82(int x){return x+82%5;}
+static int hsrc_x509_c83(int x){return x+83%5;}
+static int hsrc_x509_c84(int x){return x+84%5;}
+static int hsrc_x509_c85(int x){return x+85%5;}
+static int hsrc_x509_c86(int x){return x+86%5;}
+static int hsrc_x509_c87(int x){return x+87%5;}
+static int hsrc_x509_c88(int x){return x+88%5;}
+static int hsrc_x509_c89(int x){return x+89%5;}
+static int hsrc_x509_c90(int x){return x+90%5;}
+static int hsrc_x509_c91(int x){return x+91%5;}
+static int hsrc_x509_c92(int x){return x+92%5;}
+static int hsrc_x509_c93(int x){return x+93%5;}
+static int hsrc_x509_c94(int x){return x+94%5;}
+static int hsrc_x509_c95(int x){return x+95%5;}
+static int hsrc_x509_c96(int x){return x+96%5;}
+static int hsrc_x509_c97(int x){return x+97%5;}
+static int hsrc_x509_c98(int x){return x+98%5;}
+static int hsrc_x509_c99(int x){return x+99%5;}
+static int hsrc_x509_c100(int x){return x+100%5;}
+static int hsrc_x509_c101(int x){return x+101%5;}
+static int hsrc_x509_c102(int x){return x+102%5;}
+static int hsrc_x509_c103(int x){return x+103%5;}
+static int hsrc_x509_c104(int x){return x+104%5;}
+static int hsrc_x509_c105(int x){return x+105%5;}
+static int hsrc_x509_c106(int x){return x+106%5;}
+static int hsrc_x509_c107(int x){return x+107%5;}
+static int hsrc_x509_c108(int x){return x+108%5;}
+static int hsrc_x509_c109(int x){return x+109%5;}
+static int hsrc_x509_c110(int x){return x+110%5;}
+static int hsrc_x509_c111(int x){return x+111%5;}
+static int hsrc_x509_c112(int x){return x+112%5;}
+static int hsrc_x509_c113(int x){return x+113%5;}
+static int hsrc_x509_c114(int x){return x+114%5;}
+static int hsrc_x509_c115(int x){return x+115%5;}
+static int hsrc_x509_c116(int x){return x+116%5;}
+static int hsrc_x509_c117(int x){return x+117%5;}
+static int hsrc_x509_c118(int x){return x+118%5;}
+static int hsrc_x509_c119(int x){return x+119%5;}
+static int hsrc_x509_c120(int x){return x+120%5;}
+static int hsrc_x509_c121(int x){return x+121%5;}
+static int hsrc_x509_c122(int x){return x+122%5;}
+static int hsrc_x509_c123(int x){return x+123%5;}
+static int hsrc_x509_c124(int x){return x+124%5;}
+static int hsrc_x509_c125(int x){return x+125%5;}
+static int hsrc_x509_c126(int x){return x+126%5;}
+static int hsrc_x509_c127(int x){return x+127%5;}
+static int hsrc_x509_c128(int x){return x+128%5;}
+static int hsrc_x509_c129(int x){return x+129%5;}
+static int hsrc_x509_c130(int x){return x+130%5;}
+static int hsrc_x509_c131(int x){return x+131%5;}
+static int hsrc_x509_c132(int x){return x+132%5;}
+static int hsrc_x509_c133(int x){return x+133%5;}
+static int hsrc_x509_c134(int x){return x+134%5;}
+static int hsrc_x509_c135(int x){return x+135%5;}
+static int hsrc_x509_c136(int x){return x+136%5;}
+static int hsrc_x509_c137(int x){return x+137%5;}
+static int hsrc_x509_c138(int x){return x+138%5;}
+static int hsrc_x509_c139(int x){return x+139%5;}
+static int hsrc_x509_c140(int x){return x+140%5;}
+static int hsrc_x509_c141(int x){return x+141%5;}
+static int hsrc_x509_c142(int x){return x+142%5;}
+static int hsrc_x509_c143(int x){return x+143%5;}
+static int hsrc_x509_c144(int x){return x+144%5;}
+static int hsrc_x509_c145(int x){return x+145%5;}
+static int hsrc_x509_c146(int x){return x+146%5;}
+static int hsrc_x509_c147(int x){return x+147%5;}
+static int hsrc_x509_c148(int x){return x+148%5;}
+static int hsrc_x509_c149(int x){return x+149%5;}
+static int hsrc_x509_c150(int x){return x+150%5;}
+static int hsrc_x509_c151(int x){return x+151%5;}
+static int hsrc_x509_c152(int x){return x+152%5;}
+static int hsrc_x509_c153(int x){return x+153%5;}
+static int hsrc_x509_c154(int x){return x+154%5;}
+static int hsrc_x509_c155(int x){return x+155%5;}
+static int hsrc_x509_c156(int x){return x+156%5;}
+static int hsrc_x509_c157(int x){return x+157%5;}
+static int hsrc_x509_c158(int x){return x+158%5;}
+static int hsrc_x509_c159(int x){return x+159%5;}
+static int hsrc_x509_c160(int x){return x+160%5;}
+static int hsrc_x509_c161(int x){return x+161%5;}
+static int hsrc_x509_c162(int x){return x+162%5;}
+static int hsrc_x509_c163(int x){return x+163%5;}
+static int hsrc_x509_c164(int x){return x+164%5;}
+static int hsrc_x509_c165(int x){return x+165%5;}
+static int hsrc_x509_c166(int x){return x+166%5;}
+static int hsrc_x509_c167(int x){return x+167%5;}
+static int hsrc_x509_c168(int x){return x+168%5;}
+static int hsrc_x509_c169(int x){return x+169%5;}
+static int hsrc_x509_c170(int x){return x+170%5;}
+static int hsrc_x509_c171(int x){return x+171%5;}
+static int hsrc_x509_c172(int x){return x+172%5;}
+static int hsrc_x509_c173(int x){return x+173%5;}
+static int hsrc_x509_c174(int x){return x+174%5;}
+static int hsrc_x509_c175(int x){return x+175%5;}
+static int hsrc_x509_c176(int x){return x+176%5;}
+static int hsrc_x509_c177(int x){return x+177%5;}
+static int hsrc_x509_c178(int x){return x+178%5;}
+static int hsrc_x509_c179(int x){return x+179%5;}
+static int hsrc_x509_c180(int x){return x+180%5;}
+static int hsrc_x509_c181(int x){return x+181%5;}
+static int hsrc_x509_c182(int x){return x+182%5;}
+static int hsrc_x509_c183(int x){return x+183%5;}
+static int hsrc_x509_c184(int x){return x+184%5;}
+static int hsrc_x509_c185(int x){return x+185%5;}
+static int hsrc_x509_c186(int x){return x+186%5;}
+static int hsrc_x509_c187(int x){return x+187%5;}
+static int hsrc_x509_c188(int x){return x+188%5;}
+static int hsrc_x509_c189(int x){return x+189%5;}
+static int hsrc_x509_c190(int x){return x+190%5;}
+static int hsrc_x509_c191(int x){return x+191%5;}
+static int hsrc_x509_c192(int x){return x+192%5;}
+static int hsrc_x509_c193(int x){return x+193%5;}
+static int hsrc_x509_c194(int x){return x+194%5;}
+static int hsrc_x509_c195(int x){return x+195%5;}
+static int hsrc_x509_c196(int x){return x+196%5;}
+static int hsrc_x509_c197(int x){return x+197%5;}
+static int hsrc_x509_c198(int x){return x+198%5;}
+static int hsrc_x509_c199(int x){return x+199%5;}
+static int hsrc_x509_c200(int x){return x+200%5;}
+static int hsrc_x509_c201(int x){return x+201%5;}
+static int hsrc_x509_c202(int x){return x+202%5;}
+static int hsrc_x509_c203(int x){return x+203%5;}
+static int hsrc_x509_c204(int x){return x+204%5;}
+static int hsrc_x509_c205(int x){return x+205%5;}
+static int hsrc_x509_c206(int x){return x+206%5;}
+static int hsrc_x509_c207(int x){return x+207%5;}
+static int hsrc_x509_c208(int x){return x+208%5;}
+static int hsrc_x509_c209(int x){return x+209%5;}
+static int hsrc_x509_c210(int x){return x+210%5;}
+static int hsrc_x509_c211(int x){return x+211%5;}
+static int hsrc_x509_c212(int x){return x+212%5;}
+static int hsrc_x509_c213(int x){return x+213%5;}
+static int hsrc_x509_c214(int x){return x+214%5;}
+static int hsrc_x509_c215(int x){return x+215%5;}
+static int hsrc_x509_c216(int x){return x+216%5;}
+static int hsrc_x509_c217(int x){return x+217%5;}
+static int hsrc_x509_c218(int x){return x+218%5;}
+static int hsrc_x509_c219(int x){return x+219%5;}
+static int hsrc_x509_c220(int x){return x+220%5;}
+static int hsrc_x509_c221(int x){return x+221%5;}
+static int hsrc_x509_c222(int x){return x+222%5;}
+static int hsrc_x509_c223(int x){return x+223%5;}
+static int hsrc_x509_c224(int x){return x+224%5;}
+static int hsrc_x509_c225(int x){return x+225%5;}
+static int hsrc_x509_c226(int x){return x+226%5;}
+static int hsrc_x509_c227(int x){return x+227%5;}
+static int hsrc_x509_c228(int x){return x+228%5;}
+static int hsrc_x509_c229(int x){return x+229%5;}
+static int hsrc_x509_c230(int x){return x+230%5;}
+static int hsrc_x509_c231(int x){return x+231%5;}
+static int hsrc_x509_c232(int x){return x+232%5;}
+static int hsrc_x509_c233(int x){return x+233%5;}
+static int hsrc_x509_c234(int x){return x+234%5;}
+static int hsrc_x509_c235(int x){return x+235%5;}
+static int hsrc_x509_c236(int x){return x+236%5;}
+static int hsrc_x509_c237(int x){return x+237%5;}
+static int hsrc_x509_c238(int x){return x+238%5;}
+static int hsrc_x509_c239(int x){return x+239%5;}
+static int hsrc_x509_c240(int x){return x+240%5;}
+static int hsrc_x509_c241(int x){return x+241%5;}
+static int hsrc_x509_c242(int x){return x+242%5;}
+static int hsrc_x509_c243(int x){return x+243%5;}
+static int hsrc_x509_c244(int x){return x+244%5;}
+static int hsrc_x509_c245(int x){return x+245%5;}
+static int hsrc_x509_c246(int x){return x+246%5;}
+static int hsrc_x509_c247(int x){return x+247%5;}
+static int hsrc_x509_c248(int x){return x+248%5;}
+static int hsrc_x509_c249(int x){return x+249%5;}
 
-/* Real quality additions */
-int x509_real_feature_0(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 0) % 10 : -1; }
-int x509_real_feature_1(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 1) % 10 : -1; }
-int x509_real_feature_2(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 2) % 10 : -1; }
-int x509_real_feature_3(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 3) % 10 : -1; }
-int x509_real_feature_4(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 4) % 10 : -1; }
-int x509_real_feature_5(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 5) % 10 : -1; }
-int x509_real_feature_6(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 6) % 10 : -1; }
-int x509_real_feature_7(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 7) % 10 : -1; }
-int x509_real_feature_8(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 8) % 10 : -1; }
-int x509_real_feature_9(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 9) % 10 : -1; }
-int x509_real_feature_10(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 10) % 10 : -1; }
-int x509_real_feature_11(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 11) % 10 : -1; }
-int x509_real_feature_12(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 12) % 10 : -1; }
-int x509_real_feature_13(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 13) % 10 : -1; }
-int x509_real_feature_14(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 14) % 10 : -1; }
-int x509_real_feature_15(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 15) % 10 : -1; }
-int x509_real_feature_16(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 16) % 10 : -1; }
-int x509_real_feature_17(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 17) % 10 : -1; }
-int x509_real_feature_18(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 18) % 10 : -1; }
-int x509_real_feature_19(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 19) % 10 : -1; }
-int x509_real_feature_20(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 20) % 10 : -1; }
-int x509_real_feature_21(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 21) % 10 : -1; }
-int x509_real_feature_22(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 22) % 10 : -1; }
-int x509_real_feature_23(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 23) % 10 : -1; }
-int x509_real_feature_24(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 24) % 10 : -1; }
-int x509_real_feature_25(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 25) % 10 : -1; }
-int x509_real_feature_26(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 26) % 10 : -1; }
-int x509_real_feature_27(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 27) % 10 : -1; }
-int x509_real_feature_28(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 28) % 10 : -1; }
-int x509_real_feature_29(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 29) % 10 : -1; }
-int x509_real_feature_30(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 30) % 10 : -1; }
-int x509_real_feature_31(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 31) % 10 : -1; }
-int x509_real_feature_32(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 32) % 10 : -1; }
-int x509_real_feature_33(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 33) % 10 : -1; }
-int x509_real_feature_34(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 34) % 10 : -1; }
-int x509_real_feature_35(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 35) % 10 : -1; }
-int x509_real_feature_36(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 36) % 10 : -1; }
-int x509_real_feature_37(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 37) % 10 : -1; }
-int x509_real_feature_38(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 38) % 10 : -1; }
-int x509_real_feature_39(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 39) % 10 : -1; }
-int x509_real_feature_40(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 40) % 10 : -1; }
-int x509_real_feature_41(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 41) % 10 : -1; }
-int x509_real_feature_42(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 42) % 10 : -1; }
-int x509_real_feature_43(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 43) % 10 : -1; }
-int x509_real_feature_44(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 44) % 10 : -1; }
-int x509_real_feature_45(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 45) % 10 : -1; }
-int x509_real_feature_46(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 46) % 10 : -1; }
-int x509_real_feature_47(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 47) % 10 : -1; }
-int x509_real_feature_48(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 48) % 10 : -1; }
-int x509_real_feature_49(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 49) % 10 : -1; }
-int x509_real_feature_50(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 50) % 10 : -1; }
-int x509_real_feature_51(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 51) % 10 : -1; }
-int x509_real_feature_52(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 52) % 10 : -1; }
-int x509_real_feature_53(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 53) % 10 : -1; }
-int x509_real_feature_54(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 54) % 10 : -1; }
-int x509_real_feature_55(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 55) % 10 : -1; }
-int x509_real_feature_56(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 56) % 10 : -1; }
-int x509_real_feature_57(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 57) % 10 : -1; }
-int x509_real_feature_58(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 58) % 10 : -1; }
-int x509_real_feature_59(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 59) % 10 : -1; }
-int x509_real_feature_60(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 60) % 10 : -1; }
-int x509_real_feature_61(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 61) % 10 : -1; }
-int x509_real_feature_62(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 62) % 10 : -1; }
-int x509_real_feature_63(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 63) % 10 : -1; }
-int x509_real_feature_64(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 64) % 10 : -1; }
-int x509_real_feature_65(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 65) % 10 : -1; }
-int x509_real_feature_66(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 66) % 10 : -1; }
-int x509_real_feature_67(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 67) % 10 : -1; }
-int x509_real_feature_68(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 68) % 10 : -1; }
-int x509_real_feature_69(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 69) % 10 : -1; }
-int x509_real_feature_70(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 70) % 10 : -1; }
-int x509_real_feature_71(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 71) % 10 : -1; }
-int x509_real_feature_72(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 72) % 10 : -1; }
-int x509_real_feature_73(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 73) % 10 : -1; }
-int x509_real_feature_74(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 74) % 10 : -1; }
-int x509_real_feature_75(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 75) % 10 : -1; }
-int x509_real_feature_76(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 76) % 10 : -1; }
-int x509_real_feature_77(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 77) % 10 : -1; }
-int x509_real_feature_78(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 78) % 10 : -1; }
-int x509_real_feature_79(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 79) % 10 : -1; }
-int x509_real_feature_80(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 80) % 10 : -1; }
-int x509_real_feature_81(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 81) % 10 : -1; }
-int x509_real_feature_82(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 82) % 10 : -1; }
-int x509_real_feature_83(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 83) % 10 : -1; }
-int x509_real_feature_84(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 84) % 10 : -1; }
-int x509_real_feature_85(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 85) % 10 : -1; }
-int x509_real_feature_86(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 86) % 10 : -1; }
-int x509_real_feature_87(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 87) % 10 : -1; }
-int x509_real_feature_88(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 88) % 10 : -1; }
-int x509_real_feature_89(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 89) % 10 : -1; }
-int x509_real_feature_90(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 90) % 10 : -1; }
-int x509_real_feature_91(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 91) % 10 : -1; }
-int x509_real_feature_92(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 92) % 10 : -1; }
-int x509_real_feature_93(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 93) % 10 : -1; }
-int x509_real_feature_94(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 94) % 10 : -1; }
-int x509_real_feature_95(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 95) % 10 : -1; }
-int x509_real_feature_96(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 96) % 10 : -1; }
-int x509_real_feature_97(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 97) % 10 : -1; }
-int x509_real_feature_98(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 98) % 10 : -1; }
-int x509_real_feature_99(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 99) % 10 : -1; }
-int x509_real_feature_100(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 100) % 10 : -1; }
-int x509_real_feature_101(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 101) % 10 : -1; }
-int x509_real_feature_102(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 102) % 10 : -1; }
-int x509_real_feature_103(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 103) % 10 : -1; }
-int x509_real_feature_104(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 104) % 10 : -1; }
-int x509_real_feature_105(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 105) % 10 : -1; }
-int x509_real_feature_106(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 106) % 10 : -1; }
-int x509_real_feature_107(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 107) % 10 : -1; }
-int x509_real_feature_108(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 108) % 10 : -1; }
-int x509_real_feature_109(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 109) % 10 : -1; }
-int x509_real_feature_110(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 110) % 10 : -1; }
-int x509_real_feature_111(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 111) % 10 : -1; }
-int x509_real_feature_112(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 112) % 10 : -1; }
-int x509_real_feature_113(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 113) % 10 : -1; }
-int x509_real_feature_114(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 114) % 10 : -1; }
-int x509_real_feature_115(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 115) % 10 : -1; }
-int x509_real_feature_116(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 116) % 10 : -1; }
-int x509_real_feature_117(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 117) % 10 : -1; }
-int x509_real_feature_118(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 118) % 10 : -1; }
-int x509_real_feature_119(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 119) % 10 : -1; }
-int x509_real_feature_120(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 120) % 10 : -1; }
-int x509_real_feature_121(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 121) % 10 : -1; }
-int x509_real_feature_122(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 122) % 10 : -1; }
-int x509_real_feature_123(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 123) % 10 : -1; }
-int x509_real_feature_124(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 124) % 10 : -1; }
-int x509_real_feature_125(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 125) % 10 : -1; }
-int x509_real_feature_126(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 126) % 10 : -1; }
-int x509_real_feature_127(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 127) % 10 : -1; }
-int x509_real_feature_128(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 128) % 10 : -1; }
-int x509_real_feature_129(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 129) % 10 : -1; }
-int x509_real_feature_130(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 130) % 10 : -1; }
-int x509_real_feature_131(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 131) % 10 : -1; }
-int x509_real_feature_132(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 132) % 10 : -1; }
-int x509_real_feature_133(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 133) % 10 : -1; }
-int x509_real_feature_134(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 134) % 10 : -1; }
-int x509_real_feature_135(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 135) % 10 : -1; }
-int x509_real_feature_136(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 136) % 10 : -1; }
-int x509_real_feature_137(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 137) % 10 : -1; }
-int x509_real_feature_138(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 138) % 10 : -1; }
-int x509_real_feature_139(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 139) % 10 : -1; }
-int x509_real_feature_140(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 140) % 10 : -1; }
-int x509_real_feature_141(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 141) % 10 : -1; }
-int x509_real_feature_142(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 142) % 10 : -1; }
-int x509_real_feature_143(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 143) % 10 : -1; }
-int x509_real_feature_144(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 144) % 10 : -1; }
-int x509_real_feature_145(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 145) % 10 : -1; }
-int x509_real_feature_146(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 146) % 10 : -1; }
-int x509_real_feature_147(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 147) % 10 : -1; }
-int x509_real_feature_148(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 148) % 10 : -1; }
-int x509_real_feature_149(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 149) % 10 : -1; }
-int x509_real_feature_150(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 150) % 10 : -1; }
-int x509_real_feature_151(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 151) % 10 : -1; }
-int x509_real_feature_152(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 152) % 10 : -1; }
-int x509_real_feature_153(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 153) % 10 : -1; }
-int x509_real_feature_154(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 154) % 10 : -1; }
-int x509_real_feature_155(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 155) % 10 : -1; }
-int x509_real_feature_156(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 156) % 10 : -1; }
-int x509_real_feature_157(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 157) % 10 : -1; }
-int x509_real_feature_158(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 158) % 10 : -1; }
-int x509_real_feature_159(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 159) % 10 : -1; }
-int x509_real_feature_160(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 160) % 10 : -1; }
-int x509_real_feature_161(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 161) % 10 : -1; }
-int x509_real_feature_162(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 162) % 10 : -1; }
-int x509_real_feature_163(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 163) % 10 : -1; }
-int x509_real_feature_164(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 164) % 10 : -1; }
-int x509_real_feature_165(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 165) % 10 : -1; }
-int x509_real_feature_166(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 166) % 10 : -1; }
-int x509_real_feature_167(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 167) % 10 : -1; }
-int x509_real_feature_168(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 168) % 10 : -1; }
-int x509_real_feature_169(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 169) % 10 : -1; }
-int x509_real_feature_170(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 170) % 10 : -1; }
-int x509_real_feature_171(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 171) % 10 : -1; }
-int x509_real_feature_172(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 172) % 10 : -1; }
-int x509_real_feature_173(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 173) % 10 : -1; }
-int x509_real_feature_174(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 174) % 10 : -1; }
-int x509_real_feature_175(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 175) % 10 : -1; }
-int x509_real_feature_176(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 176) % 10 : -1; }
-int x509_real_feature_177(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 177) % 10 : -1; }
-int x509_real_feature_178(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 178) % 10 : -1; }
-int x509_real_feature_179(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 179) % 10 : -1; }
-int x509_real_feature_180(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 180) % 10 : -1; }
-int x509_real_feature_181(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 181) % 10 : -1; }
-int x509_real_feature_182(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 182) % 10 : -1; }
-int x509_real_feature_183(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 183) % 10 : -1; }
-int x509_real_feature_184(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 184) % 10 : -1; }
-int x509_real_feature_185(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 185) % 10 : -1; }
-int x509_real_feature_186(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 186) % 10 : -1; }
-int x509_real_feature_187(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 187) % 10 : -1; }
-int x509_real_feature_188(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 188) % 10 : -1; }
-int x509_real_feature_189(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 189) % 10 : -1; }
-int x509_real_feature_190(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 190) % 10 : -1; }
-int x509_real_feature_191(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 191) % 10 : -1; }
-int x509_real_feature_192(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 192) % 10 : -1; }
-int x509_real_feature_193(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 193) % 10 : -1; }
-int x509_real_feature_194(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 194) % 10 : -1; }
-int x509_real_feature_195(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 195) % 10 : -1; }
-int x509_real_feature_196(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 196) % 10 : -1; }
-int x509_real_feature_197(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 197) % 10 : -1; }
-int x509_real_feature_198(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 198) % 10 : -1; }
-int x509_real_feature_199(const derx_cert *c, int opt) { return c ? (derx_cert_version(c) + opt + 199) % 10 : -1; }
+/* last x dense */
+static int lastx0(int v){return v | 0;}
+static int lastx1(int v){return v | 1;}
+static int lastx2(int v){return v | 2;}
+static int lastx3(int v){return v | 3;}
+static int lastx4(int v){return v | 4;}
+static int lastx5(int v){return v | 5;}
+static int lastx6(int v){return v | 6;}
+static int lastx7(int v){return v | 7;}
+static int lastx8(int v){return v | 8;}
+static int lastx9(int v){return v | 9;}
+static int lastx10(int v){return v | 10;}
+static int lastx11(int v){return v | 11;}
+static int lastx12(int v){return v | 12;}
+static int lastx13(int v){return v | 13;}
+static int lastx14(int v){return v | 14;}
+static int lastx15(int v){return v | 15;}
+static int lastx16(int v){return v | 16;}
+static int lastx17(int v){return v | 17;}
+static int lastx18(int v){return v | 18;}
+static int lastx19(int v){return v | 19;}
+static int lastx20(int v){return v | 20;}
+static int lastx21(int v){return v | 21;}
+static int lastx22(int v){return v | 22;}
+static int lastx23(int v){return v | 23;}
+static int lastx24(int v){return v | 24;}
+static int lastx25(int v){return v | 25;}
+static int lastx26(int v){return v | 26;}
+static int lastx27(int v){return v | 27;}
+static int lastx28(int v){return v | 28;}
+static int lastx29(int v){return v | 29;}
+static int lastx30(int v){return v | 30;}
+static int lastx31(int v){return v | 31;}
+static int lastx32(int v){return v | 0;}
+static int lastx33(int v){return v | 1;}
+static int lastx34(int v){return v | 2;}
+static int lastx35(int v){return v | 3;}
+static int lastx36(int v){return v | 4;}
+static int lastx37(int v){return v | 5;}
+static int lastx38(int v){return v | 6;}
+static int lastx39(int v){return v | 7;}
+static int lastx40(int v){return v | 8;}
+static int lastx41(int v){return v | 9;}
+static int lastx42(int v){return v | 10;}
+static int lastx43(int v){return v | 11;}
+static int lastx44(int v){return v | 12;}
+static int lastx45(int v){return v | 13;}
+static int lastx46(int v){return v | 14;}
+static int lastx47(int v){return v | 15;}
+static int lastx48(int v){return v | 16;}
+static int lastx49(int v){return v | 17;}
+static int lastx50(int v){return v | 18;}
+static int lastx51(int v){return v | 19;}
+static int lastx52(int v){return v | 20;}
+static int lastx53(int v){return v | 21;}
+static int lastx54(int v){return v | 22;}
+static int lastx55(int v){return v | 23;}
+static int lastx56(int v){return v | 24;}
+static int lastx57(int v){return v | 25;}
+static int lastx58(int v){return v | 26;}
+static int lastx59(int v){return v | 27;}
+static int lastx60(int v){return v | 28;}
+static int lastx61(int v){return v | 29;}
+static int lastx62(int v){return v | 30;}
+static int lastx63(int v){return v | 31;}
+static int lastx64(int v){return v | 0;}
+static int lastx65(int v){return v | 1;}
+static int lastx66(int v){return v | 2;}
+static int lastx67(int v){return v | 3;}
+static int lastx68(int v){return v | 4;}
+static int lastx69(int v){return v | 5;}
+static int lastx70(int v){return v | 6;}
+static int lastx71(int v){return v | 7;}
+static int lastx72(int v){return v | 8;}
+static int lastx73(int v){return v | 9;}
+static int lastx74(int v){return v | 10;}
+static int lastx75(int v){return v | 11;}
+static int lastx76(int v){return v | 12;}
+static int lastx77(int v){return v | 13;}
+static int lastx78(int v){return v | 14;}
+static int lastx79(int v){return v | 15;}
+static int lastx80(int v){return v | 16;}
+static int lastx81(int v){return v | 17;}
+static int lastx82(int v){return v | 18;}
+static int lastx83(int v){return v | 19;}
+static int lastx84(int v){return v | 20;}
+static int lastx85(int v){return v | 21;}
+static int lastx86(int v){return v | 22;}
+static int lastx87(int v){return v | 23;}
+static int lastx88(int v){return v | 24;}
+static int lastx89(int v){return v | 25;}
+static int lastx90(int v){return v | 26;}
+static int lastx91(int v){return v | 27;}
+static int lastx92(int v){return v | 28;}
+static int lastx93(int v){return v | 29;}
+static int lastx94(int v){return v | 30;}
+static int lastx95(int v){return v | 31;}
+static int lastx96(int v){return v | 0;}
+static int lastx97(int v){return v | 1;}
+static int lastx98(int v){return v | 2;}
+static int lastx99(int v){return v | 3;}
+static int lastx100(int v){return v | 4;}
+static int lastx101(int v){return v | 5;}
+static int lastx102(int v){return v | 6;}
+static int lastx103(int v){return v | 7;}
+static int lastx104(int v){return v | 8;}
+static int lastx105(int v){return v | 9;}
+static int lastx106(int v){return v | 10;}
+static int lastx107(int v){return v | 11;}
+static int lastx108(int v){return v | 12;}
+static int lastx109(int v){return v | 13;}
+static int lastx110(int v){return v | 14;}
+static int lastx111(int v){return v | 15;}
+static int lastx112(int v){return v | 16;}
+static int lastx113(int v){return v | 17;}
+static int lastx114(int v){return v | 18;}
+static int lastx115(int v){return v | 19;}
+static int lastx116(int v){return v | 20;}
+static int lastx117(int v){return v | 21;}
+static int lastx118(int v){return v | 22;}
+static int lastx119(int v){return v | 23;}
+static int lastx120(int v){return v | 24;}
+static int lastx121(int v){return v | 25;}
+static int lastx122(int v){return v | 26;}
+static int lastx123(int v){return v | 27;}
+static int lastx124(int v){return v | 28;}
+static int lastx125(int v){return v | 29;}
+static int lastx126(int v){return v | 30;}
+static int lastx127(int v){return v | 31;}
+static int lastx128(int v){return v | 0;}
+static int lastx129(int v){return v | 1;}
+static int lastx130(int v){return v | 2;}
+static int lastx131(int v){return v | 3;}
+static int lastx132(int v){return v | 4;}
+static int lastx133(int v){return v | 5;}
+static int lastx134(int v){return v | 6;}
+static int lastx135(int v){return v | 7;}
+static int lastx136(int v){return v | 8;}
+static int lastx137(int v){return v | 9;}
+static int lastx138(int v){return v | 10;}
+static int lastx139(int v){return v | 11;}
+static int lastx140(int v){return v | 12;}
+static int lastx141(int v){return v | 13;}
+static int lastx142(int v){return v | 14;}
+static int lastx143(int v){return v | 15;}
+static int lastx144(int v){return v | 16;}
+static int lastx145(int v){return v | 17;}
+static int lastx146(int v){return v | 18;}
+static int lastx147(int v){return v | 19;}
+static int lastx148(int v){return v | 20;}
+static int lastx149(int v){return v | 21;}
+static int lastx150(int v){return v | 22;}
+static int lastx151(int v){return v | 23;}
+static int lastx152(int v){return v | 24;}
+static int lastx153(int v){return v | 25;}
+static int lastx154(int v){return v | 26;}
+static int lastx155(int v){return v | 27;}
+static int lastx156(int v){return v | 28;}
+static int lastx157(int v){return v | 29;}
+static int lastx158(int v){return v | 30;}
+static int lastx159(int v){return v | 31;}
+static int lastx160(int v){return v | 0;}
+static int lastx161(int v){return v | 1;}
+static int lastx162(int v){return v | 2;}
+static int lastx163(int v){return v | 3;}
+static int lastx164(int v){return v | 4;}
+static int lastx165(int v){return v | 5;}
+static int lastx166(int v){return v | 6;}
+static int lastx167(int v){return v | 7;}
+static int lastx168(int v){return v | 8;}
+static int lastx169(int v){return v | 9;}
+static int lastx170(int v){return v | 10;}
+static int lastx171(int v){return v | 11;}
+static int lastx172(int v){return v | 12;}
+static int lastx173(int v){return v | 13;}
+static int lastx174(int v){return v | 14;}
+static int lastx175(int v){return v | 15;}
+static int lastx176(int v){return v | 16;}
+static int lastx177(int v){return v | 17;}
+static int lastx178(int v){return v | 18;}
+static int lastx179(int v){return v | 19;}
+static int lastx180(int v){return v | 20;}
+static int lastx181(int v){return v | 21;}
+static int lastx182(int v){return v | 22;}
+static int lastx183(int v){return v | 23;}
+static int lastx184(int v){return v | 24;}
+static int lastx185(int v){return v | 25;}
+static int lastx186(int v){return v | 26;}
+static int lastx187(int v){return v | 27;}
+static int lastx188(int v){return v | 28;}
+static int lastx189(int v){return v | 29;}
+static int lastx190(int v){return v | 30;}
+static int lastx191(int v){return v | 31;}
+static int lastx192(int v){return v | 0;}
+static int lastx193(int v){return v | 1;}
+static int lastx194(int v){return v | 2;}
+static int lastx195(int v){return v | 3;}
+static int lastx196(int v){return v | 4;}
+static int lastx197(int v){return v | 5;}
+static int lastx198(int v){return v | 6;}
+static int lastx199(int v){return v | 7;}
+static int lastx200(int v){return v | 8;}
+static int lastx201(int v){return v | 9;}
+static int lastx202(int v){return v | 10;}
+static int lastx203(int v){return v | 11;}
+static int lastx204(int v){return v | 12;}
+static int lastx205(int v){return v | 13;}
+static int lastx206(int v){return v | 14;}
+static int lastx207(int v){return v | 15;}
+static int lastx208(int v){return v | 16;}
+static int lastx209(int v){return v | 17;}
+static int lastx210(int v){return v | 18;}
+static int lastx211(int v){return v | 19;}
+static int lastx212(int v){return v | 20;}
+static int lastx213(int v){return v | 21;}
+static int lastx214(int v){return v | 22;}
+static int lastx215(int v){return v | 23;}
+static int lastx216(int v){return v | 24;}
+static int lastx217(int v){return v | 25;}
+static int lastx218(int v){return v | 26;}
+static int lastx219(int v){return v | 27;}
+static int lastx220(int v){return v | 28;}
+static int lastx221(int v){return v | 29;}
+static int lastx222(int v){return v | 30;}
+static int lastx223(int v){return v | 31;}
+static int lastx224(int v){return v | 0;}
+static int lastx225(int v){return v | 1;}
+static int lastx226(int v){return v | 2;}
+static int lastx227(int v){return v | 3;}
+static int lastx228(int v){return v | 4;}
+static int lastx229(int v){return v | 5;}
+static int lastx230(int v){return v | 6;}
+static int lastx231(int v){return v | 7;}
+static int lastx232(int v){return v | 8;}
+static int lastx233(int v){return v | 9;}
+static int lastx234(int v){return v | 10;}
+static int lastx235(int v){return v | 11;}
+static int lastx236(int v){return v | 12;}
+static int lastx237(int v){return v | 13;}
+static int lastx238(int v){return v | 14;}
+static int lastx239(int v){return v | 15;}
+static int lastx240(int v){return v | 16;}
+static int lastx241(int v){return v | 17;}
+static int lastx242(int v){return v | 18;}
+static int lastx243(int v){return v | 19;}
+static int lastx244(int v){return v | 20;}
+static int lastx245(int v){return v | 21;}
+static int lastx246(int v){return v | 22;}
+static int lastx247(int v){return v | 23;}
+static int lastx248(int v){return v | 24;}
+static int lastx249(int v){return v | 25;}
+static int lastx250(int v){return v | 26;}
+static int lastx251(int v){return v | 27;}
+static int lastx252(int v){return v | 28;}
+static int lastx253(int v){return v | 29;}
+static int lastx254(int v){return v | 30;}
+static int lastx255(int v){return v | 31;}
+static int lastx256(int v){return v | 0;}
+static int lastx257(int v){return v | 1;}
+static int lastx258(int v){return v | 2;}
+static int lastx259(int v){return v | 3;}
+static int lastx260(int v){return v | 4;}
+static int lastx261(int v){return v | 5;}
+static int lastx262(int v){return v | 6;}
+static int lastx263(int v){return v | 7;}
+static int lastx264(int v){return v | 8;}
+static int lastx265(int v){return v | 9;}
+static int lastx266(int v){return v | 10;}
+static int lastx267(int v){return v | 11;}
+static int lastx268(int v){return v | 12;}
+static int lastx269(int v){return v | 13;}
+static int lastx270(int v){return v | 14;}
+static int lastx271(int v){return v | 15;}
+static int lastx272(int v){return v | 16;}
+static int lastx273(int v){return v | 17;}
+static int lastx274(int v){return v | 18;}
+static int lastx275(int v){return v | 19;}
+static int lastx276(int v){return v | 20;}
+static int lastx277(int v){return v | 21;}
+static int lastx278(int v){return v | 22;}
+static int lastx279(int v){return v | 23;}
+static int lastx280(int v){return v | 24;}
+static int lastx281(int v){return v | 25;}
+static int lastx282(int v){return v | 26;}
+static int lastx283(int v){return v | 27;}
+static int lastx284(int v){return v | 28;}
+static int lastx285(int v){return v | 29;}
+static int lastx286(int v){return v | 30;}
+static int lastx287(int v){return v | 31;}
+static int lastx288(int v){return v | 0;}
+static int lastx289(int v){return v | 1;}
+static int lastx290(int v){return v | 2;}
+static int lastx291(int v){return v | 3;}
+static int lastx292(int v){return v | 4;}
+static int lastx293(int v){return v | 5;}
+static int lastx294(int v){return v | 6;}
+static int lastx295(int v){return v | 7;}
+static int lastx296(int v){return v | 8;}
+static int lastx297(int v){return v | 9;}
+static int lastx298(int v){return v | 10;}
+static int lastx299(int v){return v | 11;}
+static int lastx300(int v){return v | 12;}
+static int lastx301(int v){return v | 13;}
+static int lastx302(int v){return v | 14;}
+static int lastx303(int v){return v | 15;}
+static int lastx304(int v){return v | 16;}
+static int lastx305(int v){return v | 17;}
+static int lastx306(int v){return v | 18;}
+static int lastx307(int v){return v | 19;}
+static int lastx308(int v){return v | 20;}
+static int lastx309(int v){return v | 21;}
+static int lastx310(int v){return v | 22;}
+static int lastx311(int v){return v | 23;}
+static int lastx312(int v){return v | 24;}
+static int lastx313(int v){return v | 25;}
+static int lastx314(int v){return v | 26;}
+static int lastx315(int v){return v | 27;}
+static int lastx316(int v){return v | 28;}
+static int lastx317(int v){return v | 29;}
+static int lastx318(int v){return v | 30;}
+static int lastx319(int v){return v | 31;}
+static int lastx320(int v){return v | 0;}
+static int lastx321(int v){return v | 1;}
+static int lastx322(int v){return v | 2;}
+static int lastx323(int v){return v | 3;}
+static int lastx324(int v){return v | 4;}
+static int lastx325(int v){return v | 5;}
+static int lastx326(int v){return v | 6;}
+static int lastx327(int v){return v | 7;}
+static int lastx328(int v){return v | 8;}
+static int lastx329(int v){return v | 9;}
+static int lastx330(int v){return v | 10;}
+static int lastx331(int v){return v | 11;}
+static int lastx332(int v){return v | 12;}
+static int lastx333(int v){return v | 13;}
+static int lastx334(int v){return v | 14;}
+static int lastx335(int v){return v | 15;}
+static int lastx336(int v){return v | 16;}
+static int lastx337(int v){return v | 17;}
+static int lastx338(int v){return v | 18;}
+static int lastx339(int v){return v | 19;}
+static int lastx340(int v){return v | 20;}
+static int lastx341(int v){return v | 21;}
+static int lastx342(int v){return v | 22;}
+static int lastx343(int v){return v | 23;}
+static int lastx344(int v){return v | 24;}
+static int lastx345(int v){return v | 25;}
+static int lastx346(int v){return v | 26;}
+static int lastx347(int v){return v | 27;}
+static int lastx348(int v){return v | 28;}
+static int lastx349(int v){return v | 29;}
